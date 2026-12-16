@@ -8,7 +8,7 @@
  * problems. Init never emits findings at all: exit 1 must be unreachable.
  *
  * The command lives in commands/init-copy.js. The invocation path is unchanged —
- * this file is what `npx unknown-knowledge` runs.
+ * this file is the flags-only copy seam the acceptance harness runs.
  */
 try {
   const [{ boot }, command] = await Promise.all([

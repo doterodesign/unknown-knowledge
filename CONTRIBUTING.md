@@ -36,11 +36,11 @@ the demand signal the kind backlog is built from.
 - **Tests**: `npm test` and `npm run test:e2e` green; new behavior comes with
   tests. Tests come in three tiers, chosen by file name:
 
-  | Tier | File name | Runs | Script | Measured |
-  | --- | --- | --- | --- | --- |
-  | Unit | `tests/*.unit.test.js` | in-memory models; no subprocess, no Git, no temporary files | `npm run test:unit` | 376 tests, 6 s |
-  | Fixture | `tests/*.test.js` | the canonical fixture, validators, retrieval, CLI/API/MCP parity, gold gate | `npm test` (with unit) | 1,342 tests, 12 s |
-  | End-to-end | `tests/*.e2e.test.js` | real Git hooks, `init` copies, the 2.x converter; CI runs it | `npm run test:e2e` | 130 tests, about 3 min |
+  | Tier | File name | Runs | Script |
+  | --- | --- | --- | --- |
+  | Unit | `tests/*.unit.test.js` | in-memory models; no subprocess, no Git, no temporary files | `npm run test:unit` |
+  | Fixture | `tests/*.test.js` | the canonical fixture, validators, retrieval, CLI/API/MCP parity, gold gate | `npm test` (with unit) |
+  | End-to-end | `tests/*.e2e.test.js` | real Git hooks, `init` copies, the 2.x converter; CI runs it | `npm run test:e2e` |
 
   Build new tests on the shared fixture in `fixtures/canonical` (see its
   README). A test that needs Git copies `repository(t, name)`, or
@@ -57,8 +57,8 @@ the demand signal the kind backlog is built from.
   leakage. Injected dates only.
 - **Version every PR**, including docs-only changes: advance `package.json`
   and both root version fields in `package-lock.json` relative to the current
-  target branch. D-000021 defines MAJOR for schema/breaking CLI changes, MINOR
-  for additive surfaces/kinds/fixture vintages, and PATCH for fixes/docs.
+  target branch. The top of [CHANGELOG.md](CHANGELOG.md) defines MAJOR, MINOR
+  and PATCH (D-000021).
   During an existing prerelease cycle, advance `rc.N` for changes within that
   planned release; reassess the target version if the release scope changes.
   Reconcile concurrent bumps before merge. Internal commits/cherry-picks within

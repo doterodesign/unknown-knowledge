@@ -12,11 +12,12 @@ Nothing here is a service. There is no runtime, no daemon, no network call, and
 no update channel. Everything is YAML and JavaScript files in your repo,
 branched and merged by your normal PRs.
 
-## Planned 3.0.0-rc.21 — unreleased
+## 3.0 release candidates — unreleased
 
-`unknown-knowledge@3.0.0-rc.21` is the planned prerelease on `main`. Merging
-into `main` does not publish an npm package or update existing 2.1.0 or
-3.0.0-rc.1 installations; the install commands below are unchanged.
+`main` holds unreleased 3.0 release candidates: `package.json` carries the
+current version and [CHANGELOG.md](CHANGELOG.md) its notes. Merging into `main`
+does not publish an npm package or update existing installations; what is on
+npm is recorded under [current pilot release](docs/publishing.md#current-pilot-release).
 
 What 3.0 changes:
 
@@ -27,14 +28,12 @@ What 3.0 changes:
   also counts records exactly by a
   metadata field (`--count-by`, `--where`, `--under`) for questions about many
   records, and `--fields` lists what can be counted.
-- **Every answer carries a retrieval tier.** Question words are weighted by
-  rarity. `covered` means every word appears in the stores, the top three
-  records match all of them, the top record carries at least three quarters of
-  their weight, and no second record matches nearly everything. `none` means
-  the top three match under a fifth of the weight. `partial` is everything
-  between, and `unavailable` means a store did not load cleanly. The tier says whether the right records were
-  found, not whether they answer the question. The agent reads at most eight of
-  them and decides: answered, partially answered, or not in the knowledge base.
+- **Every answer carries a retrieval tier**: `covered`, `partial`, `none` or
+  `unavailable`, defined in the
+  [interface guide](payload/protocol/engine-interface.md). The tier says whether
+  the right records were found, not whether they answer the question. The agent
+  reads at most eight of them and decides: answered, partially answered, or not
+  in the knowledge base.
 - **Permanent record IDs.** `K-NNNNNN`, `O-NNNNNN` and `D-NNNNNN` within each
   installation, allocated in `_identity.yaml`, plus optional Subjects: a
   governed registry of labels a record can be assigned, each with at most one
@@ -42,47 +41,24 @@ What 3.0 changes:
 - **A smaller engine.** The in-engine publication pipeline, Subject lifecycle
   operations, intent plans and Subject query surfaces, typed promotion gates and
   the bundled 2.x engine copy are gone. Store changes are ordinary commits,
-  checked by the pre-commit gate and reviewed in PRs. The shared API, the
-  request-file CLI and the local MCP server expose four read operations:
-  capabilities, Subject lookup, `record.ask` and preflight.
+  checked by the pre-commit gate and reviewed in PRs.
 
 Existing 2.x stores convert once with `migrate.js`, which allocates permanent
 IDs, rewrites every citation and leaves the result as an ordinary diff to
 review and commit. See the [migration guide](docs/migration-3.md). Old IDs do
 not keep working as aliases.
 
-On the 48 development gold questions, the previous resolver returned no records
-for any question; `ask` places every independently judged answer bundle within
-its first eight results (40 within three, 28 at rank one) in about 85 ms from
-the command line, under a millisecond once loaded. A small fitted re-rank model
-orders the results; judged on questions it never saw during its fit, it lifts
-within three from 37 to 40 and changes nothing else. Those questions also
-guided `ask`'s tuning. The six pilot tasks, built as 2.x stores
-and converted with `migrate.js`, are a second gold set `ask` was not tuned on:
-every bundle lands within three results, four at rank one. Both are engine
-retrieval results, not agent task completion.
-
-**Agent evaluation with `ask`: no regression on six new held-out cases.**
-Fresh Sonnet 5 readers answered each case three times under the original 2.x
-runtime and three times under the current runtime, over identical content,
-graded blind: 36 sessions. On the four cases the reader could run, both
-runtimes completed or correctly declined all 12 sessions. For the other two
-cases the API refused every session in both runtimes under its usage policy,
-so no answer was produced. This does not show that `ask` improves task
-completion. See the
-[report](acceptance/retrieval/agent-evaluation/HELDOUT-2026-09-24.md).
-Retrieval itself uses no model and costs nothing; an agent session costs about
-$0.20, almost all of it the host reading the runtime loop over a dozen turns,
-and a single model call over `ask`'s records costs $0.006 to $0.015
-([cost analysis](acceptance/retrieval/agent-evaluation/COST.md)). The earlier
-study (15/18 original, 10/18 rc.8, on cases that no longer exist) is kept at
-[2777b9b](https://github.com/doterodesign/unknown-knowledge/blob/2777b9b/acceptance/retrieval/review-packet/REPORT.md).
+On the development gold questions `ask` places every judged answer bundle
+within its first eight results, and the held-out agent comparison between the
+2.x and current runtimes found no regression. Neither shows that `ask` improves
+task completion. The numbers, method, cost analysis and reports are in
+[acceptance/retrieval](acceptance/retrieval/README.md#results).
 
 ## Quickstart
 
-The 3.0 pilot is available explicitly with
-`npx unknown-knowledge@3.0.0-rc.1 init`. The stable `latest` channel remains
-2.1.0. Existing installations should follow the
+`npx unknown-knowledge init` installs the stable `latest` release; a 3.0 pilot
+needs its exact version, listed under
+[current pilot release](docs/publishing.md#current-pilot-release). Existing installations should follow the
 [migration guide](https://github.com/doterodesign/unknown-knowledge/blob/main/docs/migration-3.md);
 init refuses existing roots and does not overwrite client-owned records.
 
@@ -194,7 +170,6 @@ The resolver also accepts repeatable `--path` values for lossless filename
 transport, for example `--path 'src/a,b.ts' --path 'src/my file.ts'`. Legacy
 comma-separated `--paths` remains supported; mixing the forms fails with
 exit 2. See the [complete-filename and safe programmatic invocation guide](payload/docs/README.md#reverse-lookup-for-complete-filenames).
-This is an additive MINOR CLI surface change under D-000021.
 
 The reverse audit is advisory: its findings are proposals for human review, and
 never a gate. A human may opt in with `--fail-on-findings`, and that is never a
@@ -222,61 +197,12 @@ surfaces without anyone remembering to ask. Each is a thin wrapper — it invoke
 one engine command and exits with its code, unchanged — and neither reads a
 bypass variable, because a hook with an off switch enforces nothing.
 
-The gate reports each check by name. It exits 0 only when both checks pass;
-findings exit 1, and a failed or never-run check exits 2 even if the other check
-is clean or has findings. Both checks always run over the whole store (D-000012).
-Reverse lookup is advisory attribution; its results never restrict validation
-or prove that the agent updated the store. It reads NUL-delimited Git records
-and includes additions, modifications, type changes, deletions and both paths
-of detected copies and renames. Detection uses 50% similarity and a fixed
-1000-candidate exhaustive-search limit; above it, Git may report additions and
-deletions instead of a rename/copy relationship. Local Git limits cannot
-change these settings. Each complete path is passed to the resolver
-with `--path=value`, preserving spaces, commas, quotes, tabs and newlines.
-
-Attribution prints a `staged attribution: candidate <tree-id>` section followed
-by resolver JSON, then a `before <tree-id>` section for HEAD when it exists.
-Both sections use the same complete path set; each reports only that snapshot's
-own pointers. A staged pointer repair therefore cannot erase the old path's
-previous governance. Before evidence is historical navigation, not a current
-trust verdict. An empty staged diff produces no output and exits 0, including
-an unborn repository with nothing staged. Git, resolver and snapshot failures
-exit 2; attribution may be incomplete and must not be treated as a clean lookup.
-These lexical checks detect store and vocabulary drift. Application behavior
-remains the application's test suite's responsibility.
-
-The gate validates an isolated copy of the Git index. Source, stores and
-repo-relative rules come from the same candidate, so unstaged repairs cannot
-hide broken staged bytes and unstaged edits cannot introduce findings. It
-never stashes, resets or restages local work. Installed engine code, schemas
-and runtime dependencies stay on the host; untracked evidence is never copied
-into the candidate. Snapshot preparation and cleanup failures block with exit 2.
-Real installed-hook tests check partial staging, committed bytes and cleanup.
-
-Git submodules, symlinks that escape the snapshot, and non-UTF-8 path names
-or symlink targets are refused explicitly when their evidence cannot be represented faithfully. It reads raw blobs without
-checkout filters or archive attributes. Install required runtime dependencies
-before committing; keep whole-store checks on the actual merge candidate in CI.
-
 They **seed but do not install**: `init` never writes `.git/`, so wiring them is
-your act, not the kit's. Git runs a hook only if it is executable, and the copy
-engine seeds bytes rather than modes — so set the bit when you wire it:
-
-```sh
-chmod +x unknown-knowledge/hooks/*
-ln -s ../../unknown-knowledge/hooks/pre-commit .git/hooks/pre-commit
-ln -s ../../unknown-knowledge/hooks/reverse-lookup .git/hooks/prepare-commit-msg
-```
-
-Note the second symlink's name. Git runs a hook only if its filename is one of
-the events git fires, and `reverse-lookup` is not one of them —
-`prepare-commit-msg` runs after the index is staged and before the message
-editor opens, which is when attribution is still actionable. (Git passes that
-hook the message file and source as arguments; the script ignores them and
-reads the staged diff itself.) The same rule bites harder under
-`core.hooksPath` pointed at the seeded directory: git looks there for
-event-named files only, so `reverse-lookup` would sit beside `pre-commit` and
-never fire. Under that wiring, call it explicitly from your `pre-commit`.
+your act, not the kit's. The seeded guide's
+[commit gate section](payload/docs/README.md#commit-gate-opt-in) has the wiring
+commands and the full contract: exit codes, the isolated index snapshot the
+gate validates, rename and copy detection, what attribution prints and what is
+refused.
 
 ## Seeded once, then owned
 
@@ -292,12 +218,8 @@ design.
 
 ## Versioning
 
-Semver, with kit-specific semantics (D-000021): **MAJOR** is a store
-schema-version bump or a breaking change to the engine CLI contract (commands,
-flags, exit codes, output consumed by wrappers); **MINOR** is new extractor
-kinds, new engine surfaces, or a new fixture vintage; **PATCH** is fixes and
-documentation. Changes are tracked in [CHANGELOG.md](CHANGELOG.md) (Keep a
-Changelog form).
+Semver, with the kit-specific meaning of MAJOR, MINOR and PATCH (D-000021)
+stated at the top of [CHANGELOG.md](CHANGELOG.md).
 
 ## Reading further
 
@@ -319,8 +241,3 @@ Licensed under [Apache-2.0](LICENSE) (D-000020); redistribution carries the
 kinds, and field reports of anchors the extractors could not read. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the gate (parser + fixture + demo run,
 D-000005) and PR expectations.
-
-Every PR includes a package version increment, changelog notes, decision
-traceability and updates to affected documentation and agent instructions.
-Unreleased versions in the repository are not necessarily available on npm;
-see [publishing](docs/publishing.md) for the separate release process.

@@ -22,14 +22,34 @@ payload.
 | `heldout-regrade.js`, `replay.js` | regrade recorded sessions with tool outputs rebuilt by replaying the reader's read-only calls | grading correction, 2026-09-25 |
 | `one-shot.js`, `pilot-one-shot.js` | the single-call path: `ask`, then one model call over the returned records | [cost analysis](agent-evaluation/COST.md) |
 
-The [latest agent evaluation](agent-evaluation/HELDOUT-2026-09-24.md) (six
-new held-out cases, three repeats per runtime, 36 sessions) found no
-regression: on the four cases the reader could run, both runtimes completed or
-correctly declined all 12 sessions, and the API refused every session of the
-other two cases in both runtimes. [Cost analysis](agent-evaluation/COST.md):
-why an agent session costs about $0.20 while retrieval costs nothing.
-The earlier study
-(15/18 original, 10/18 rc.8) and its reports remain at
+## Results
+
+**Engine retrieval.** On the 48 development gold questions, the previous
+resolver returned no records for any question; `ask` places every independently
+judged answer bundle within its first eight results (40 within three, 28 at
+rank one) in about 85 ms from the command line, under a millisecond once
+loaded. Those questions also guided `ask`'s tuning. The six pilot tasks, built
+as 2.x stores and converted with `migrate.js`, are a second gold set `ask` was
+not tuned on: every bundle lands within three results, four at rank one. The
+[fit report](rerank/fit-report.json) holds the re-rank numbers and
+`tests/ask-gold.test.js` the floors. These are engine retrieval results, not
+agent task completion.
+
+**Agent evaluation.** The
+[latest held-out comparison](agent-evaluation/HELDOUT-2026-09-24.md) (six new
+cases, three repeats per runtime, 36 sessions, fresh Sonnet 5 readers, graded
+blind over identical content) found no regression: on the four cases the reader
+could run, both runtimes completed or correctly declined all 12 sessions, and
+the API refused every session of the other two cases in both runtimes under its
+usage policy. This does not show that `ask` improves task completion.
+
+**Cost.** Retrieval uses no model and costs nothing; an agent session costs
+about $0.20, almost all of it the host reading the runtime loop over a dozen
+turns, and a single model call over `ask`'s records costs $0.006 to $0.015
+([cost analysis](agent-evaluation/COST.md)).
+
+The earlier study (15/18 original, 10/18 rc.8, on cases that no longer exist)
+and its reports remain at
 [2777b9b](https://github.com/doterodesign/unknown-knowledge/tree/2777b9b/acceptance/retrieval).
 
 ## Re-rank model

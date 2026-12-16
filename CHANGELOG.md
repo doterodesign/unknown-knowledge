@@ -13,6 +13,14 @@ the actual release date; unpublished versions never receive invented dates.
 
 ## [Unreleased]
 
+## [3.0.0-rc.22] - Unreleased
+
+- Each current fact has one home and other documents link to it. README no longer repeats the working version, published versions, semver rule, retrieval and evaluation numbers, tier thresholds or the commit-gate contract; they live in `package.json`, `docs/publishing.md`, this file's header, `acceptance/retrieval/README.md`, `payload/protocol/engine-interface.md` and `payload/docs/README.md`.
+- Corrected statements the code no longer supports: CI comments deferring A1, the `private: true` publish guard, query output version 2 in the shipped `AGENTS.md`, D-000002 cited where D-000022 applies, and point-in-time test counts in `CONTRIBUTING.md`. The A5 index lists all 14 walkthroughs.
+- Removed two unreferenced exports (`suppressedValues`, `IDENTITY_OPERATION_CODES`), the acceptance report's unreachable `deferred` branch and the unread `defaults` manifest key. `copy-payload` and `migrate` import the kit directory name and store directories from `kit-root.js`; the MCP server imports the interface version.
+- Deleted eight unread `subject-editorial-capture.json` copies from `fixtures/canonical` (368 KB; the originals stay in `acceptance/retrieval/development-v2/curation-review/`), six `.gitkeep` files in directories that have content, and 31 design notes under `docs/agents` that nothing referenced. No engine behavior changes.
+- Decision: [single source per fact](decisions/entries/single-source-lean-pass.yaml).
+
 ## [3.0.0-rc.21] - Unreleased
 
 - `ask` orders results by a fitted relevance probability: a small logistic model over signals it already computes (relative score, rank, coverage, title coverage, a distinctive title word, inactive lifecycle). Each searched record reports `relevance`. Coefficients are generated into `payload/engine/lib/rerank-model.js` by `acceptance/retrieval/fit-rerank.js` from the labelled sets in `acceptance/retrieval/rerank/training.json`; the fit is deterministic and never uses held-out cases. On the development gold set, judged on questions left out of the fit, within three rises from 37 to 40 of 48; within eight stays 48 and rank one 28. The gold gate's within-three floor is now 40.

@@ -1,7 +1,7 @@
 // Development data preparation only. This does not freeze a paired experiment.
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -200,8 +200,6 @@ export async function materializeDevelopment({ destination, runtime }) {
     put(join(root, 'survey-scope.yaml'), { 'schema-version': 1, include: ['sources'], exclude: ['sources/private'] });
     const decisionCaptures = [{ capture, bytes: supportBytes, objectFormat: 'sha1' }];
     put(join(root, 'decision-captures.json'), [{ capture, bytesBase64: supportBytes.toString('base64'), objectFormat: 'sha1' }]);
-    // Keep exact reviewed editorial bytes accessible as curation evidence, not runtime aliases.
-    cpSync(join(packet, `curation-subjects-${installation === 'engineering' || installation === 'cultural-research' ? 'engineering-culture' : installation === 'policy' || installation === 'manufacturing' ? 'policy-manufacturing' : 'services-holding'}.json`), join(root, 'subject-editorial-capture.json'));
     const model = loadStores(kit);
     assert(model.ok, JSON.stringify(model.diagnostics));
     const governance = evaluateSubjectGovernance({ registry: model.subjectRegistry, identity: model.identity,

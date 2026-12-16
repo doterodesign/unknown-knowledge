@@ -11,7 +11,7 @@ apiece, asserted at exit 2 in §A3):
 npm run acceptance        # = node acceptance/run.js
 ```
 
-Zero-dependency node (D-000002); every assertion goes through the engine's
+Plain Node, no build step (D-000022); every assertion goes through the engine's
 public seams — the CLI processes — so a criterion is proven exactly the way a
 client repo would observe it. CI runs the harness as the `fixture-acceptance`
 job (`.github/workflows/ci.yml`); `ci-ok` depends on it.
@@ -79,7 +79,7 @@ apps**, asserting the PRD's own A1 language end to end:
    `.github/`.
 
 Init also preflights the seeded engine's one runtime dependency (`js-yaml`,
-D-000002), resolving it from the seeded engine file itself. Unresolvable is a
+D-000022), resolving it from the seeded engine file itself. Unresolvable is a
 loud WARN rather than a refusal — the seed is correct and the fix is one
 `npm install` away — but it is loud on purpose: until the dependency is there,
 every engine command refuses to start and the whole kit is inert.
@@ -89,9 +89,9 @@ exit-code contract reads as *findings present* rather than *engine failure*, so
 an agent riding those codes would quarantine-and-continue past an engine that
 never ran. The entry shims closed that (UCS-956): a module-load failure exits 2.
 
-No remaining seam: `npx unknown-knowledge init` itself works only
-post-publish (`private: true` guards the package), which is a release step,
-not an assertion gap — the same code path is what the harness cold-runs.
+No remaining seam: `npx unknown-knowledge init` resolves from npm only after a
+release, which is a release step, not an assertion gap — the same code path is
+what the harness cold-runs.
 
 ## A5 — walkthrough checklist index (manual by design)
 
@@ -102,7 +102,7 @@ expected-artifact boxes, and records the wall-clock time.
 
 | Checklist | Skill / protocol under test | Fixture | Status |
 |---|---|---|---|
-| [`A5-agents-md-walkthrough.md`](A5-agents-md-walkthrough.md) | `payload/protocol/AGENTS.md` runtime loop (resolve → preflight → act → log) | ts-app | landed (KK-20) |
+| [`A5-agents-md-walkthrough.md`](A5-agents-md-walkthrough.md) | `payload/protocol/AGENTS.md` runtime loop as of July 2026 (resolve → preflight → act → log; predates `ask`) | ts-app | historical (KK-20), not current expected output |
 | [`A5-wrapper-navigation-walkthrough.md`](A5-wrapper-navigation-walkthrough.md) | Real init → generated wrapper → fresh-agent navigation and tool order | isolated ts-app covered concept | manual (UCS-1222) |
 | [`A5-catalog-recovery-walkthrough.md`](A5-catalog-recovery-walkthrough.md) | Catalog recovery, actual layouts and survey-scoped fallback | initialized ts-app copies + real kit decisions | manual (UCS-1223) |
 | [`A5-canonical-bootstrap-walkthrough.md`](A5-canonical-bootstrap-walkthrough.md) | Current phase-2 bootstrap: proposals, reviewed publication, then actual active-record checks | fresh Swift installation | manual; publication required for completion |
@@ -112,6 +112,10 @@ expected-artifact boxes, and records the wall-clock time.
 | [`A5-kb-build-walkthrough.md`](A5-kb-build-walkthrough.md) | `payload/protocol/skills/kb-build.md` sole knowledge write path (classify → cite → draft → index → validate) | ts-app | landed (KK-23) |
 | [`A5-knowledge-gap-walkthrough.md`](A5-knowledge-gap-walkthrough.md) | capture → reflect → kb-build → fresh retrieval, including rejected/unapproved drafts and controlled citation review | disposable clean v2 component fixture | UCS-1225; run with fresh agents |
 | [`A5-knowledge-audit-walkthrough.md`](A5-knowledge-audit-walkthrough.md) | `payload/protocol/skills/knowledge-audit.md` health check + loop heartbeat (validators → reverse audit → sweeps → heartbeat → report) | ts-app | landed (KK-23) |
+| [`A5-canonical-audit-reflect-replay.md`](A5-canonical-audit-reflect-replay.md) | Deterministic audit and reflect command replay with current identities | canonical fixtures | replay only; not a fresh-agent cycle |
+| [`A5-runtime-preflight-walkthrough.md`](A5-runtime-preflight-walkthrough.md) | Complete runtime evidence preflight on selected leaves | generated client repo | manual (UCS-1219) |
+| [`A5-source-evidence-walkthrough.md`](A5-source-evidence-walkthrough.md) | Followed sources and attributed answers through the runtime protocol | generated client repo | manual (UCS-1221) |
+| [`A5-incoming-supersession-walkthrough.md`](A5-incoming-supersession-walkthrough.md) | Old-only policy retrieval across a supersession | synthetic policy evidence | manual (UCS-1226) |
 
 Each new skill issue ships its `A5-<skill>-walkthrough.md` here; the harness
 picks up any `acceptance/A5-*.md` automatically in its A5 report line.

@@ -28,7 +28,12 @@ establish that a Subject is approved for any particular use.
 CLI prints with `--json`. Search mode ranks Knowledge, Ontology and Decision
 records for `question` and returns at most `limit` (default 8, maximum 50),
 with `confidence.tier` (`covered`, `partial`, `none` or `unavailable`) and the
-signals behind it. Each searched record carries `relevance`, a fitted
+signals behind it. Question words are weighted by rarity: `covered` means every
+word appears in the stores, the top three records match all of them, the top
+record carries at least three quarters of their weight and no second record
+matches nearly everything; `none` means the top three match under a fifth of
+the weight; `partial` is everything between; `unavailable` means a store did
+not load cleanly. Each searched record carries `relevance`, a fitted
 probability that the question needs it (records are ordered by it), and
 `via-alias` when a question word matched only one of the record's `aliases`. `fields` mode lists the metadata fields present in a
 selection with their most common values. `count` mode selects exactly by

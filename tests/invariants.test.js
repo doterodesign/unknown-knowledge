@@ -2,9 +2,7 @@
 //
 // Each test names one guarantee and asserts the specific diagnostic that
 // enforces it, never a total error count, so the tests keep holding while the
-// governance machinery around them is removed (P-UCS-60). Tests marked `todo`
-// pin a guarantee the current engine does not enforce yet; they run and
-// report until the engine enforces them.
+// governance machinery around them is removed (P-UCS-60).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';

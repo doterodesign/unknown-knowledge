@@ -1,7 +1,8 @@
 # Migrating to the 3.0 pilot
 
-`3.0.0-rc.1` is a release candidate on npm's `next` channel. Install the exact
-version during a pilot. `latest` remains the stable 2.1.0 release.
+3.0 is published as release candidates on npm's `next` channel; the
+[current pilot release](publishing.md#current-pilot-release) names the version.
+Install that exact version during a pilot.
 
 ## Converting 2.x stores — unreleased
 

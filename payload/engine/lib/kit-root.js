@@ -53,7 +53,7 @@ export const SCOPE_FILE = 'survey-scope.yaml';
 export const SUPPRESSIONS_FILE = 'suppressions.yaml';
 
 /** The three governed stores plus the fragment logs (§3, D-010). */
-const STORE_DIRS = ['ontology', 'knowledge', 'decisions', 'logs'];
+export const STORE_DIRS = Object.freeze(['ontology', 'knowledge', 'decisions', 'logs']);
 
 /**
  * Kit zone when the stores live at the scan root itself. The seeded dir name

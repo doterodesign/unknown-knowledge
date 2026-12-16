@@ -19,14 +19,13 @@ import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { dump } from 'js-yaml';
 import { parseArgs as parseFlags, UsageError } from '../lib/cli.js';
-import { locateKitRoot } from '../lib/kit-root.js';
+import { locateKitRoot, STORE_DIRS } from '../lib/kit-root.js';
 import { isIdentityUuid } from '../lib/record-identity.js';
 import { convertStoreDocuments, sourceKind } from '../lib/identity-migration.js';
 import { EXIT_CODES } from '../lib/exit-codes.js';
 
 export const USAGE = 'usage: migrate.js [--root <repo>] [--dry-run] [--json] [--namespace <uuid>] [--review <text>]';
 
-const STORE_DIRS = ['ontology', 'knowledge', 'decisions', 'logs'];
 const DEFAULT_REVIEW = 'migrate.js 2.x to 3.0 conversion, reviewed as the conversion commit';
 
 /** Store-directory files the converter leaves alone, and what to do about each. */

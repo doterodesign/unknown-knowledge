@@ -62,35 +62,29 @@ before the first publish:
 
 ## Release-time steps (in-repo, deliberate)
 
-Every PR already advances the package and lockfile versions and records notes
-under a version heading marked `Unreleased`; see [CONTRIBUTING.md](../CONTRIBUTING.md).
-This includes documentation-only PRs. Within the current 3.0 candidate cycle,
-advance `rc.N` and reconcile against the latest target branch before merge.
+Every PR already advances the version and records notes under an `Unreleased`
+heading; [CONTRIBUTING.md](../CONTRIBUTING.md) holds that rule.
 These working versions do not imply npm publication. Keep published install
 examples tied to actual published versions. At release time, select the final
 version and retain notes for intervening unpublished versions explicitly as
 unpublished history; do not invent publication dates for them.
 
-1. Confirm `package.json` does not have `"private": true`. UCS-955 removes
-   the initial publish guard for the 2.1.0 release.
-2. Set the release version in `package.json` and both root version fields in
-   `package-lock.json` per D-021 semantics
-   (MAJOR = store schema-version bump or breaking engine CLI contract;
-   MINOR = new extractor kinds / engine surfaces / fixture vintage;
-   PATCH = fixes/docs).
-3. Finalize the selected version's CHANGELOG notes with the actual release
+1. Set the release version in `package.json` and both root version fields in
+   `package-lock.json` (semver per D-021, defined at the top of
+   [CHANGELOG.md](../CHANGELOG.md)).
+2. Finalize the selected version's CHANGELOG notes with the actual release
    date, including relevant changes since the previous published release.
-4. Run lint, tests, acceptance, `npm audit`, and `npm pack --dry-run`.
+3. Run lint, tests, acceptance, `npm audit`, and `npm pack --dry-run`.
    Verify the tarball's allowlist and all payload-manifest source files.
-5. Merge the release change, then tag `vX.Y.Z` (or `vX.Y.Z-rc.N`) at the merged commit and push
+4. Merge the release change, then tag `vX.Y.Z` (or `vX.Y.Z-rc.N`) at the merged commit and push
    the tag; CI runs lint, tests, acceptance, then
    `scripts/check-tag-version.js`, then publishes with provenance and the guard's
    explicit npm tag. For candidates, confirm `latest` did not move.
-6. Verify the registry version, provenance, tarball, and cold install below.
+5. Verify the registry version, provenance, tarball, and cold install below.
    Create the GitHub Release only after npm publication succeeds; mark a
    candidate as a GitHub prerelease and do not mark it latest.
 
-**The version lands in the manifest BEFORE the tag exists.** Step 2 is not
+**The version lands in the manifest BEFORE the tag exists.** Step 1 is not
 bookkeeping you can do afterwards. The workflow fires on the tag and reads
 the manifest that the tag points at, so a `v1.0.0` tag on a commit whose
 `package.json` still reads `0.0.0` would publish `0.0.0` under a tag claiming
@@ -110,7 +104,7 @@ git tag -d v1.0.0 && git push origin :v1.0.0
 
 `cli/kit.manifest.yaml` includes LICENSE and NOTICE in every seeded repo.
 
-## npx packaging (KK-19)
+## npx packaging
 
 `package.json` maps `bin` `unknown-knowledge` → `cli/init.js`, and the
 `files` allowlist ships exactly `cli/`, `payload/`, `LICENSE`, `NOTICE`, and
@@ -162,4 +156,4 @@ engine files and the interface protocol guide are manifest-covered. Before
 release, run the interface tests and verify package bin/lock metadata alongside
 the normal installation checks. See the
 [interface contract](../payload/protocol/engine-interface.md) for its operation
-inventory, framing limits and remaining unimplemented bindings.
+inventory and framing limits.

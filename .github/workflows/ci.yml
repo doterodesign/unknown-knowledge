@@ -1,12 +1,6 @@
 # unknown-knowledge CI — path-filtered jobs sharing one always-reporting
-# aggregate check (`ci-ok`, the branch-protection candidate). Later issues
-# add sibling jobs next to `engine-tests` and wire them into `ci-ok.needs`:
-#   init-e2e            (CLI init against acceptance fixtures — lands in M5,
-#                        and plugs A1 into fixture-acceptance's report)
-# `fixture-acceptance` (KK-16) is the A1-A6 capability run: one job, one
-# per-criterion report — A2-A4 + A6 asserted against both fixture apps,
-# A1 DEFERRED until M5 (KK-17/KK-19), A5 MANUAL (checklists in acceptance/,
-# never CI — skills are prompts). See acceptance/README.md.
+# aggregate check (`ci-ok`, the branch-protection candidate). What each
+# acceptance criterion asserts is documented in acceptance/README.md.
 name: CI
 
 on:
@@ -87,9 +81,8 @@ jobs:
       - run: npm ci
       - run: npm run test:e2e
 
-  # KK-16 acceptance harness: ONE run reporting per-criterion status for the
-  # PRD §10 capabilities against BOTH fixture apps. Asserts A2-A4 + A6;
-  # reports A1 as DEFERRED (M5) and A5 as MANUAL — never fake coverage.
+  # Acceptance harness: one run reporting per-criterion status against both
+  # fixture apps (A1-A4 and A6 asserted, A5 manual; see acceptance/README.md).
   fixture-acceptance:
     needs: changes
     if: needs.changes.outputs.engine == 'true'

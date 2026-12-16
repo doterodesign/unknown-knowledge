@@ -277,3 +277,6 @@ entries:
   - id: proposal:decision:6e0e54fa-c17b-4086-b5fd-ecfd03907aa7
     title: ask orders results by a fitted logistic re-rank score, and every record kind can carry aliases
     file: entries/fitted-rerank-and-aliases.yaml
+  - id: proposal:decision:55ce1c9a-cf7b-4559-b440-4a226db9d114
+    title: Each current fact has one home; other documents link to it, and unreferenced copies leave the repository
+    file: entries/single-source-lean-pass.yaml
