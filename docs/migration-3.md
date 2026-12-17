@@ -46,6 +46,9 @@ The converter refuses (exit 1, nothing written) when a source store has a
 defect it cannot carry over: a duplicate ID, a citation that names no record,
 or a document it cannot parse. Fix those in the 2.x stores and run it again.
 It refuses (exit 2) an installation that already has `_identity.yaml`.
+If a write fails part-way, it puts back the files it had already written;
+when one cannot be put back, the error names it and the working-tree changes
+must be discarded before the next run.
 Non-empty `_rules.yaml` files and unknown files inside the store directories
 are listed as "not converted" for review by hand. Start from a clean branch so
 the conversion diff is the whole diff. To undo it before committing, discard
