@@ -89,8 +89,9 @@ export function main(argv) {
       for (const file of result.files) {
         const target = join(kitRoot, file.file);
         // Exclusive create, so a stray file is never overwritten or removed;
-        // owned from here on, and given the mode of the file it replaces.
-        const fd = openSync(`${target}${STAGED}`, 'wx');
+        // owned from here on; private while written, then given the mode of
+        // the file it replaces.
+        const fd = openSync(`${target}${STAGED}`, 'wx', 0o600);
         staged.push(target);
         try {
           writeFileSync(fd, file.bytes);
