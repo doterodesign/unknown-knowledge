@@ -15,7 +15,7 @@
  * record; nothing is written. Exit 2: usage or environment failure.
  */
 import { randomUUID } from 'node:crypto';
-import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, fchmodSync, lstatSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { dump } from 'js-yaml';
 import { parseArgs as parseFlags, UsageError } from '../lib/cli.js';
@@ -88,8 +88,17 @@ export function main(argv) {
     try {
       for (const file of result.files) {
         const target = join(kitRoot, file.file);
-        writeFileSync(`${target}${STAGED}`, file.bytes, { flag: 'wx' });
+        // Exclusive create, so a stray file is never overwritten or removed;
+        // owned from here on, and given the mode of the file it replaces.
+        const fd = openSync(`${target}${STAGED}`, 'wx');
         staged.push(target);
+        try {
+          writeFileSync(fd, file.bytes);
+          const mode = statSync(target, { throwIfNoEntry: false })?.mode;
+          if (mode !== undefined) fchmodSync(fd, mode & 0o7777);
+        } finally {
+          closeSync(fd);
+        }
       }
     } catch (error) {
       for (const target of staged) rmSync(`${target}${STAGED}`, { force: true });

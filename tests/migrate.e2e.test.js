@@ -8,7 +8,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,6 +147,16 @@ test('a write that cannot be staged leaves every store file as it was', () => {
   const result = run('migrate.js', '--root', root);
   assert.notEqual(result.status, 0);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('a converted file keeps the mode of the file it replaces', { skip: process.platform === 'win32' }, () => {
+  const root = join(scratch, 'modes');
+  cpSync(join(scratch, '2x', 'cultural-research-01'), root, { recursive: true, verbatimSymlinks: true });
+  const [file] = migrate(root, '--dry-run').report.files;
+  const target = join(root, 'unknown-knowledge', file);
+  chmodSync(target, 0o600);
+  assert.equal(migrate(root).status, 0);
+  assert.equal(statSync(target).mode & 0o777, 0o600);
 });
 
 test('ask finds every pilot gold bundle on the converted stores', () => {

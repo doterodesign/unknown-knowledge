@@ -10,7 +10,9 @@ Install that exact version during a pilot.
 Ontology and `D-` for Decisions, allocated in the installation's
 `_identity.yaml`. A 2.x installation converts once, with the 3.0 engine's
 `migrate.js`, after the vendored engine has been upgraded (see the next
-section):
+section). The published `3.0.0-rc.1` pilot does not contain `migrate.js`; the
+converter ships with the next published release candidate, so these commands
+do not work on an rc.1 installation:
 
 ```bash
 node unknown-knowledge/engine/migrate.js --root . --dry-run   # print the mapping, write nothing
