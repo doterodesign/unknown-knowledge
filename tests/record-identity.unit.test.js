@@ -1,3 +1,4 @@
+// Canonical record identities and current-record selection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCanonicalId, parseProposalKey, iterateCurrentRecords } from '../payload/engine/lib/record-identity.js';

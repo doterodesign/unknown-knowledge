@@ -1,3 +1,4 @@
+// Canonical JSON digests and their typed rejections.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

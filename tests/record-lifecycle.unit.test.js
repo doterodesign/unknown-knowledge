@@ -1,3 +1,4 @@
+// Record lifecycle classification for canonical and proposal records.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { recordLifecycleState, leafStage } from '../payload/engine/lib/record-lifecycle.js';

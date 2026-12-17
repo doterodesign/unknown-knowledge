@@ -1,0 +1,49 @@
+schema-version: 2
+entries:
+  - id: "proposal:decision:78f8e55c-5729-4a4b-b628-cc81fb0f2c57"
+    title: "Each folder's README carries a generated index whose lines come from the files themselves"
+    category: "governance"
+    status: "proposed"
+    date: "2026-12-17"
+    deciders: ["Implementation agent (proposal author) at the user's request for per-folder README indexes and a skill to maintain them; acceptance pending"]
+    context: >
+      The user asked for a README.md in each folder indexing its contents, and
+      for AGENTS.md to point at a skill that keeps each README current when a
+      file is added. A hand-written index would be a second copy of the
+      directory listing and of each file's purpose, which the single-source
+      proposal recorded the day before rules out, and it would go stale the
+      first time someone forgot it. Several folders also cannot hold a README:
+      fixture trees are read as stores, payload/ is seeded into client
+      repositories byte for byte, two evaluation data folders are hashed,
+      decisions/entries is indexed by its catalog, and GitHub shows a README
+      in .github as the repository front page.
+    decision: >
+      scripts/folder-index.js writes a marked block in each indexed folder's
+      README.md. A line's description is read from the entry: a Markdown
+      file's first heading, the first sentence of a script's or YAML file's
+      leading comment, a subfolder's README heading. scripts/folder-index.json
+      holds only what cannot be derived: folders that get no README, with one
+      line each that appears in the parent's index; titles for new folders;
+      and descriptions for files with no comment syntax. tests/folder-index.test.js
+      and a step in the always-running pr-version CI job fail when an index is
+      stale or an entry has no description. The folder-readme skill at
+      .claude/skills/folder-readme/SKILL.md gives the procedure, and root
+      AGENTS.md and CONTRIBUTING.md point to it. Nothing is added under
+      payload/: its index is cli/kit.manifest.yaml, and the root index says so.
+    consequences: >
+      Eighteen folders have an index; 37 scripts and tests gained a one-line
+      header so they can describe themselves. Adding a file without running
+      the script fails tests and CI. Prose around a block in an existing README
+      is untouched. payload/, fixture trees and hashed data are described
+      from their parent only, so the engine's files are still mapped by
+      CONTEXT.md and the payload manifest rather than a folder index. The
+      seeded payload and its guards are unchanged; the root README gains an
+      index of the repository.
+      Alternatives rejected: hand-maintained indexes kept current by the skill
+      alone (a second source with nothing to catch drift); READMEs inside
+      payload/ (they would be seeded into client repositories, or need
+      exemptions in the guards that keep payload/ equal to its manifest); indexing decisions/entries (it would
+      duplicate the catalog). The user asked for this in the session that
+      produced it; that request is not acceptance or publication of this
+      Decision.
+    relates-to: {"concepts": [], "leaves": [], "decisions": ["D-000007"]}

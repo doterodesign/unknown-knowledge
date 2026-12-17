@@ -1,3 +1,4 @@
+// Identity conversion of the TypeScript fixture and the two plant stores.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

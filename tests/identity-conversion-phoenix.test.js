@@ -1,3 +1,4 @@
+// Identity conversion of stores that carry phoenix events.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

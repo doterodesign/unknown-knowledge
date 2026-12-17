@@ -1,3 +1,4 @@
+// The growth materializer inserts records without rewriting existing bytes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extendFixtureArray } from '../acceptance/retrieval/materialize-growth.js';

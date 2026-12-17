@@ -75,6 +75,10 @@ the demand signal the kind backlog is built from.
   instructions, API/CLI examples, schemas/manifests and contributor, publishing,
   migration and acceptance guides in the same PR. Explain unchanged surfaces
   in the PR checklist. Do not rewrite frozen historical evidence.
+- **Folder indexes**: after adding, renaming or deleting a file, run
+  `node scripts/folder-index.js` and commit the READMEs it updates. Each index
+  line comes from the file's own heading or leading comment; see the
+  [folder-readme skill](.claude/skills/folder-readme/SKILL.md).
 - One logical change per PR. Versioning a PR does not publish a release.
 
 ## Reporting bugs

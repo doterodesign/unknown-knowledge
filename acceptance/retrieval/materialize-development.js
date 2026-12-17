@@ -1,4 +1,4 @@
-// Development data preparation only. This does not freeze a paired experiment.
+// Builds the development-v2 installations committed as fixtures/canonical. Development data preparation only. This does not freeze a paired experiment.
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';

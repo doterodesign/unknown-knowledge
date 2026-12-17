@@ -1,3 +1,4 @@
+// Identity migration: declarations, choices and catalog-payload joins.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';

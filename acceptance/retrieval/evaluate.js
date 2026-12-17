@@ -1,4 +1,4 @@
-// Test-only evaluation. Missing executions are never scored as empty results.
+// Test-only scorer for reviewed agent traces: per-store recall, nDCG and answer bundles. Missing executions are never scored as empty results.
 /** @typedef {{id: string, grade: number, applicable: boolean}} Judgment */
 /** @typedef {{id: string, passage: string}} EvidenceRef */
 

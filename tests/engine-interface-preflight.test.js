@@ -1,3 +1,4 @@
+// record.preflight through the shared API and request-file CLI.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

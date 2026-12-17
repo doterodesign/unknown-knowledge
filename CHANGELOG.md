@@ -19,7 +19,9 @@ the actual release date; unpublished versions never receive invented dates.
 - Corrected statements the code no longer supports: CI comments deferring A1, the `private: true` publish guard, query output version 2 in the shipped `AGENTS.md`, D-000002 cited where D-000022 applies, and point-in-time test counts in `CONTRIBUTING.md`. The A5 index lists all 14 walkthroughs.
 - Removed two unreferenced exports (`suppressedValues`, `IDENTITY_OPERATION_CODES`), the acceptance report's unreachable `deferred` branch and the unread `defaults` manifest key. `copy-payload` and `migrate` import the kit directory name and store directories from `kit-root.js`; the MCP server imports the interface version.
 - Deleted eight unread `subject-editorial-capture.json` copies from `fixtures/canonical` (368 KB; the originals stay in `acceptance/retrieval/development-v2/curation-review/`), six `.gitkeep` files in directories that have content, and 31 design notes under `docs/agents` that nothing referenced. No engine behavior changes.
-- Decision: [single source per fact](decisions/entries/single-source-lean-pass.yaml).
+- Every folder's `README.md` carries a generated index of its files and subfolders. `node scripts/folder-index.js` writes it from each file's own heading or leading comment; `--check`, `tests/folder-index.test.js` and a CI step fail when an index is stale. Fixture trees, `payload/` (indexed by `cli/kit.manifest.yaml`), hashed evaluation data, `decisions/entries` and `.github` get no README and are described from their parent (`scripts/folder-index.json`); the seeded payload is unchanged.
+- Add the `folder-readme` skill (`.claude/skills/folder-readme/SKILL.md`); root `AGENTS.md` and `CONTRIBUTING.md` point to it. 37 scripts and tests gain a one-line header.
+- Decisions: [single source per fact](decisions/entries/single-source-lean-pass.yaml), [generated folder indexes](decisions/entries/generated-folder-indexes.yaml).
 
 ## [3.0.0-rc.21] - Unreleased
 

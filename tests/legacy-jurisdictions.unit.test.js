@@ -1,3 +1,4 @@
+// Jurisdiction reading and the shared scope rule.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readLegacyJurisdictions, matchesLegacyJurisdictions } from '../payload/engine/lib/legacy-jurisdictions.js';

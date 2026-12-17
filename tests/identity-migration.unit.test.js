@@ -1,3 +1,4 @@
+// Identity migration: source inventory and scalar spans.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inventorySourceDocuments, planIdentityCorrespondence } from '../payload/engine/lib/identity-migration.js';

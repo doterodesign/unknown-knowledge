@@ -1,3 +1,4 @@
+// Subject label normalization, homonyms and alias scope.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { indexSubjects, lookupSubjects, normalizeSubjectLabel, SubjectError,

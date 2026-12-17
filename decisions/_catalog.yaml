@@ -280,3 +280,6 @@ entries:
   - id: proposal:decision:55ce1c9a-cf7b-4559-b440-4a226db9d114
     title: Each current fact has one home; other documents link to it, and unreferenced copies leave the repository
     file: entries/single-source-lean-pass.yaml
+  - id: proposal:decision:78f8e55c-5729-4a4b-b628-cc81fb0f2c57
+    title: Each folder's README carries a generated index whose lines come from the files themselves
+    file: entries/generated-folder-indexes.yaml

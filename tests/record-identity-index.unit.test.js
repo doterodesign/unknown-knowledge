@@ -1,3 +1,4 @@
+// The identity index: records, catalog pointers and allocations corroborate each other.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIdentityIndex, resolveRecord, getIdentityIndexDescriptor } from '../payload/engine/lib/record-identity-index.js';

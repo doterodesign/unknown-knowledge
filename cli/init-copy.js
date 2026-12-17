@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * cli/init-copy.js — the entry shim (UCS-956/UCS-950).
+ * cli/init-copy.js — the entry shim for the flags-only copy seam (UCS-956/UCS-950).
  *
  * Statically imports NOTHING. Node exits 1 on an unhandled ES module load
  * error, and exit 1 means FINDINGS (PRD §5) — so a SyntaxError or a missing

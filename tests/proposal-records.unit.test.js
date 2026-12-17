@@ -1,3 +1,4 @@
+// Proposal record identity matching, iteration and selection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { iterateCurrentRecords, iterateProposalRecords, proposalIdentityMatches } from '../payload/engine/lib/record-identity.js';

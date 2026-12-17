@@ -1,0 +1,51 @@
+{
+  "unindexed": {
+    ".claude": "Agent skills for working on this repository; a skill folder holds only its SKILL.md",
+    ".github": "CI and publish workflows and issue templates; GitHub would show a README here as the repository front page",
+    "acceptance/fixtures": "Input files for the manual A5 walkthroughs",
+    "acceptance/retrieval/development-v2": "The 48 development gold questions with their judgments and reviews; frozen by source-freeze.json, see its README",
+    "acceptance/retrieval/pilot": "The six pilot tasks and judgments; hashed by its manifest.json, see its README",
+    "decisions/entries": "One Decision per file; indexed by ../_catalog.yaml",
+    "fixtures/canonical/*": "One installation of the canonical fixture; generated, never edited by hand",
+    "fixtures/plant-duplicate-accession": "Knowledge-only store that fails to load on a planted duplicate ID",
+    "fixtures/plant-unresolved-relates": "Knowledge-only store that fails to load on a planted unresolved reference",
+    "fixtures/swift-app": "Swift acceptance fixture app with its stores; see its FIXTURE.md",
+    "fixtures/ts-app": "TypeScript acceptance fixture app with its stores; see its FIXTURE.md",
+    "logs": "The kit's own findings, misses and gaps logs, written by log-entry.js",
+    "payload": "Everything init seeds into a client repository, byte for byte; its index is cli/kit.manifest.yaml",
+    "tests/fixtures": "Small purpose-built stores, each named for the test that reads it"
+  },
+  "titles": {
+    "acceptance/lib": "Acceptance harness helpers",
+    "acceptance/retrieval/agent-evaluation": "Agent evaluation reports and data",
+    "acceptance/retrieval/rerank": "Re-rank model training set and fit report",
+    "cli": "The npm package's command-line entry points",
+    "cli/commands": "CLI command implementations",
+    "cli/lib": "CLI libraries: payload copy engine and wrapper generation",
+    "decisions": "The kit's own Decisions store",
+    "docs": "Contributor documentation",
+    "docs/agents": "Agent work notes that other documents cite",
+    "fixtures": "Acceptance fixtures and the shared canonical test fixture",
+    "scripts": "Repository maintenance scripts",
+    "tests": "Engine and CLI tests",
+    "tests/helpers": "Shared test helpers",
+    "tests/lib": "Test-only libraries"
+  },
+  "descriptions": {
+    ".gitignore": "Ignores node_modules",
+    "LICENSE": "Apache License 2.0",
+    "NOTICE": "Attribution notice that redistribution carries",
+    "_identity.yaml": "The kit's own identity ledger: every allocated Decision ID",
+    "acceptance/retrieval/agent-evaluation/cost-2026-09-25.json": "Data behind COST.md",
+    "acceptance/retrieval/agent-evaluation/heldout-2026-09-24.json": "Data behind HELDOUT-2026-09-24.md",
+    "acceptance/retrieval/agent-evaluation/pilot-model-comparison.json": "Reader-model comparison on the six pilot tasks",
+    "acceptance/retrieval/rerank/fit-report.json": "Generated accuracy report for the shipped re-rank model",
+    "acceptance/retrieval/rerank/training.json": "Manifest of labelled sets the re-rank model is fitted on",
+    "cli/kit.manifest.yaml": "The payload manifest: every file init seeds, by stack and platform",
+    "decisions/_catalog.yaml": "Index of the kit's Decisions: one row per entry file",
+    "fixtures/canonical/records.json": "Maps every canonical record to the source passage the gold judgments grade",
+    "package-lock.json": "Locked dependency versions",
+    "package.json": "Package manifest: version, bin entries, scripts and dependencies",
+    "scripts/folder-index.json": "Folders without an index, new-folder titles, and descriptions for files that cannot carry one"
+  }
+}

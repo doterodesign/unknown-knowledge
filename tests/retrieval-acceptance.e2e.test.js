@@ -1,3 +1,4 @@
+// The retrieval trace scorer (evaluate.js) on pilot installations.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, symlinkSync } from 'node:fs';

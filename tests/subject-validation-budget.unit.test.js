@@ -1,3 +1,4 @@
+// Subject validation budgets.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSubjectValidationBudget, getSubjectValidationBudget } from '../payload/engine/lib/subject-validation-budget.js';

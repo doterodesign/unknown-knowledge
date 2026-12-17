@@ -1,4 +1,4 @@
-// Disposable original-runtime fixtures. No target-runtime identity adapter.
+// Builds the pilot tasks as disposable 2.x installations with the original runtime. No target-runtime identity adapter.
 import { mkdirSync, symlinkSync, readFileSync, writeFileSync, rmSync, cpSync, readdirSync, lstatSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

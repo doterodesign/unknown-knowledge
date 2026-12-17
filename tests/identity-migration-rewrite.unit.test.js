@@ -1,3 +1,4 @@
+// Identity migration: byte-preserving rewrites of IDs and references.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from 'js-yaml';

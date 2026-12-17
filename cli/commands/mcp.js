@@ -1,3 +1,4 @@
+// The local stdio MCP server: serves the shared engine API operations and two documentation resources.
 import { isAbsolute } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';

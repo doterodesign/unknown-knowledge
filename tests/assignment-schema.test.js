@@ -1,3 +1,4 @@
+// Subject assignments on records: schema shapes the reader and structural validator accept or refuse.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';

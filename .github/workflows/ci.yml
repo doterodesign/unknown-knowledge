@@ -23,6 +23,8 @@ jobs:
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-pr-version.js "$PR_BASE_SHA"
+      - name: Folder indexes are current
+        run: node scripts/folder-index.js --check
 
   changes:
     runs-on: ubuntu-latest

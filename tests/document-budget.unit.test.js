@@ -1,3 +1,4 @@
+// Document budgets: counting, limits and cycle handling.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDocumentBudget, guardCapturedDocument, guardCapturedRecordResult,

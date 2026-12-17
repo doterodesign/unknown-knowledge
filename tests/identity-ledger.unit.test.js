@@ -1,3 +1,4 @@
+// Identity ledger validation and allocation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateIdentityLedger, planAllocations, validateIdentityTransition } from '../payload/engine/lib/identity-ledger.js';

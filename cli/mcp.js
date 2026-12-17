@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Entry shim for `unknown-knowledge-mcp`, the local stdio MCP server.
 // Keep protocol stdout free of diagnostics, including module-load failures.
 try {
   const [{ boot }, command] = await Promise.all([

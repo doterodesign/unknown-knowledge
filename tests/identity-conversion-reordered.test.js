@@ -1,3 +1,4 @@
+// Identity conversion is invariant under reordered catalogs and leaves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
