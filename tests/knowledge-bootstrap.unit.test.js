@@ -21,10 +21,6 @@ const canonicalWalkthrough = readFileSync(join(root, 'acceptance', 'A5-canonical
 
 const STEPS = ['SURVEY', 'GATE', 'EMIT', 'MISS', 'INTERVIEW', 'FINISH'];
 
-test('the skill ships at the §9.1 path (protocol/skills/knowledge-bootstrap.md, D-000019 naming)', () => {
-  assert.ok(statSync(skillPath).isFile());
-});
-
 test('the six §6 steps appear as sections, in order', () => {
   const headings = [...doc.matchAll(/^### (\d)\. ([A-Z]+)\b/gm)];
   assert.deepEqual(headings.map((m) => m[2]), STEPS);
@@ -85,8 +81,3 @@ for (const [name, md, min] of [
     assertRealEngineCommands(root, name, md, { minCommands: min });
   });
 }
-
-test('the A5 walkthrough is registered in the acceptance README index', () => {
-  const readme = readFileSync(join(root, 'acceptance', 'README.md'), 'utf8');
-  assert.ok(readme.includes('A5-knowledge-bootstrap-walkthrough.md'));
-});

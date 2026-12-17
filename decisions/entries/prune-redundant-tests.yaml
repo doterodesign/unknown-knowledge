@@ -1,0 +1,48 @@
+schema-version: 2
+entries:
+  - id: "proposal:decision:091f11b9-18bb-4341-b3d1-37bde153392b"
+    title: "A test stays only if it asserts something no other test, CI step or acceptance criterion asserts"
+    category: "governance"
+    status: "proposed"
+    date: "2026-12-17"
+    deciders: ["Implementation agent (proposal author) at the user's request to check that every main-suite and end-to-end test is needed; acceptance pending"]
+    context: >
+      Each of the 113 test files was run alone with V8 coverage of payload/,
+      cli/ and scripts/. 46 files covered no line another file did not, which
+      only marks candidates: documentation pins and structural guards cover
+      no code by design. Those candidates and the whole end-to-end tier were
+      then read against the tests, the CI steps and acceptance/run.js that
+      overlap them.
+    decision: >
+      Remove a test when the same input and property are asserted elsewhere,
+      when it cannot fail, or when it pins a one-time conversion that the
+      engine now refuses at load. Removed on that basis: three files
+      (citation-migration, identity-conversion-pilot,
+      identity-conversion-reordered) and 29 single tests, among them the lint
+      sweep that CI's lint step already runs, four copies of the A5 index
+      check now made by the folder-index test, five file-exists tests whose
+      module already reads the file at load, two commit-gate scenarios
+      contained in stricter ones, and five init end-to-end tests that
+      acceptance criterion A1 asserts on the same seams. Keep every test of a
+      test-only harness that a kept test or a documented manual procedure
+      depends on, including the trace scorer and its tests.
+    consequences: >
+      The main suite goes from 1,354 to 1,320 tests and the end-to-end tier
+      from 132 to 125. Line coverage of shipped code by tests plus the
+      acceptance harness is unchanged at 7,919 of 8,227 code lines; 13 lines
+      of the init command are now covered by the acceptance harness alone,
+      which CI and the publish workflow both run. Not done, because each
+      removes or changes engine code rather than tests: the budget layer
+      (source, document and Subject validation budgets), Subject navigation
+      helpers, buildAssignmentIndex, the tree-snapshot readers and the
+      captured-record selector are called only by tests, about 700 library
+      lines with about 900 test lines; the Subject registry schema still
+      carries history events the loader no longer replays. Also open: the
+      end-to-end tier does not gate publishing, and about 17 of its tests use
+      no subprocess and could move to the main suite; the two slow hook
+      files rebuild the same seeded repository per test. Alternative
+      rejected: deleting every file with no unique coverage, which would
+      remove the only assertions of several contracts. The user asked for
+      this review in the session that produced it; that request is not
+      acceptance or publication of this Decision.
+    relates-to: {"concepts": [], "leaves": [], "decisions": []}

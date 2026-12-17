@@ -210,11 +210,3 @@ test('a broken engine module makes the init CLIs exit 2, never 1', (t) => {
     assert.match(r.stderr, /internal failure — nothing was seeded/);
   }
 });
-
-test('exit 1 is unreachable for init: it never names the FINDINGS code', () => {
-  for (const command of ['init.js', 'init-copy.js']) {
-    const source = readFileSync(join(cliDir, 'commands', command), 'utf8');
-    assert.doesNotMatch(source, /EXIT_CODES\.FINDINGS/,
-      `cli/commands/${command} names the FINDINGS code; init reports clean or failure, nothing else`);
-  }
-});

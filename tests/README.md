@@ -20,7 +20,6 @@
 | [`catch-blocks.unit.test.js`](catch-blocks.unit.test.js) | UCS-950: the scanner the structural pins are built on |
 | [`check-pr-version.test.js`](check-pr-version.test.js) | The PR version check: version advance, lockfile agreement and changelog notes |
 | [`check-tag-version.test.js`](check-tag-version.test.js) | UCS-937: the release tag and the package version name the same thing |
-| [`citation-migration.test.js`](citation-migration.test.js) | UCS-1147: the migration is COMPLETE — notation-form leaf citation is illegal |
 | [`cli.test.js`](cli.test.js) | UCS-944: the CLI shell, once |
 | [`client-docs.unit.test.js`](client-docs.unit.test.js) | KK-24 structural pin: the client-facing docs SHIP IN THE PAYLOAD |
 | [`commit-gate.e2e.test.js`](commit-gate.e2e.test.js) | UCS-1227: the public seam is a real commit with the actual seeded hook |
@@ -49,8 +48,6 @@
 | [`id-grammars.unit.test.js`](id-grammars.unit.test.js) | UCS-1142: the leaf notation grammar lives in ONE module |
 | [`identity-commit-gate.test.js`](identity-commit-gate.test.js) | The commit gate refuses identity-ledger regressions |
 | [`identity-conversion-phoenix.test.js`](identity-conversion-phoenix.test.js) | Identity conversion of stores that carry phoenix events |
-| [`identity-conversion-pilot.test.js`](identity-conversion-pilot.test.js) | Identity conversion of the TypeScript fixture and the two plant stores |
-| [`identity-conversion-reordered.test.js`](identity-conversion-reordered.test.js) | Identity conversion is invariant under reordered catalogs and leaves |
 | [`identity-ledger.unit.test.js`](identity-ledger.unit.test.js) | Identity ledger validation and allocation |
 | [`identity-migration-declarations.test.js`](identity-migration-declarations.test.js) | Identity migration: declarations, choices and catalog-payload joins |
 | [`identity-migration-rewrite.unit.test.js`](identity-migration-rewrite.unit.test.js) | Identity migration: byte-preserving rewrites of IDs and references |

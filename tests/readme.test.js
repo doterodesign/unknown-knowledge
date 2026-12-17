@@ -70,11 +70,6 @@ test('the README counts the extractor kinds correctly', () => {
     `${proposable} kinds carry an anchor signature`);
 });
 
-test('the README makes no promise that has already been kept', () => {
-  // "Full client-facing documentation lands with KK-24/KK-28." It landed.
-  assert.doesNotMatch(readme, /lands with KK-/, 'a shipped promise is not a promise');
-});
-
 test('the README limits subprocesses to Git plumbing', () => {
   assert.match(readme, /the only subprocess is\s+Git, for tracked-file navigation and raw snapshots/);
   const engineDir = join(root, 'payload', 'engine');

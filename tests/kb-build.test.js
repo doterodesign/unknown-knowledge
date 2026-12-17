@@ -26,10 +26,6 @@ const walkthrough = readFileSync(join(root, 'acceptance', 'A5-kb-build-walkthrou
 
 const STEPS = ['CLASSIFY', 'CITE', 'FACET', 'DRAFT', 'VALIDATE'];
 
-test('the skill ships at the §9.1 path (protocol/skills/kb-build.md, D-019 keeps the name)', () => {
-  assert.ok(statSync(skillPath).isFile());
-});
-
 test('the skill ships through the D-007 manifest (a file the manifest does not name is never copied)', () => {
   const manifest = readFileSync(join(root, 'cli', 'kit.manifest.yaml'), 'utf8');
   assert.match(manifest, /from: protocol\/skills\/kb-build\.md, to: protocol\/skills\/kb-build\.md/);
@@ -199,11 +195,6 @@ for (const [name, md, min] of [
     assertRealEngineCommands(root, name, md, { minCommands: min });
   });
 }
-
-test('the A5 walkthrough is registered in the acceptance README index', () => {
-  const readme = readFileSync(join(root, 'acceptance', 'README.md'), 'utf8');
-  assert.ok(readme.includes('A5-kb-build-walkthrough.md'));
-});
 
 test('the A5 walkthrough exercises the leading rule: an uncited claim parks, never promotes', () => {
   assert.match(walkthrough, /unsourced claim is not promotable/);

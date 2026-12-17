@@ -29,10 +29,3 @@ test('package.json license field matches the D-020 decision entry', () => {
   assert.equal(d020.entries[0].status, 'accepted');
   assert.match(d020.entries[0].decision, /Apache-2\.0/);
 });
-
-test('publish workflow carries provenance + OIDC and stays tag-gated', () => {
-  const wf = readFileSync(join(root, '.github', 'workflows', 'publish.yml'), 'utf8');
-  assert.match(wf, /npm publish --provenance --access public/);
-  assert.match(wf, /id-token: write/);
-  assert.match(wf, /tags:/);
-});

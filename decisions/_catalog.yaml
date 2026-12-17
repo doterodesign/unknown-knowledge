@@ -283,3 +283,6 @@ entries:
   - id: proposal:decision:78f8e55c-5729-4a4b-b628-cc81fb0f2c57
     title: Each folder's README carries a generated index whose lines come from the files themselves
     file: entries/generated-folder-indexes.yaml
+  - id: proposal:decision:091f11b9-18bb-4341-b3d1-37bde153392b
+    title: A test stays only if it asserts something no other test, CI step or acceptance criterion asserts
+    file: entries/prune-redundant-tests.yaml
