@@ -80,6 +80,11 @@ function describeFile(root, file, config) {
   return null;
 }
 
+/** A relative Markdown link destination: each path part percent-encoded, parentheses included. */
+export function destination(path) {
+  return path.split('/').map((part) => encodeURIComponent(part).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)).join('/');
+}
+
 /** Build the expected README text for every indexed folder. */
 export function plan(root, config) {
   const files = listFiles(root);
@@ -118,14 +123,14 @@ export function plan(root, config) {
         description = existsSync(subReadme) ? markdownTitle(readFileSync(subReadme, 'utf8')) : config.titles[sub] ?? null;
         if (!description) problems.push(`${sub}/: new folder needs a title in scripts/folder-index.json "titles"`);
       }
-      rows.push(note === null ? `| [\`${name}/\`](${name}/README.md) | ${description ?? ''} |` : `| \`${name}/\` | ${description} |`);
+      rows.push(note === null ? `| [\`${name}/\`](${destination(name)}/README.md) | ${description ?? ''} |` : `| \`${name}/\` | ${description} |`);
     }
     for (const file of own) {
       const name = file.slice(dir === '.' ? 0 : dir.length + 1);
       if (name === README) continue;
       const description = describeFile(root, file, config);
       if (!description) problems.push(`${file}: no heading or leading comment to describe it; add one, or an entry in scripts/folder-index.json "descriptions"`);
-      rows.push(`| [\`${name}\`](${encodeURI(name)}) | ${description ?? ''} |`);
+      rows.push(`| [\`${name}\`](${destination(name)}) | ${description ?? ''} |`);
     }
     const block = [START, '| Entry | What it is |', '| --- | --- |', ...rows, END].join('\n');
     let next;
@@ -133,8 +138,15 @@ export function plan(root, config) {
       const title = config.titles[dir];
       if (!title) problems.push(`${dir}/: new folder needs a title in scripts/folder-index.json "titles"`);
       next = `# ${title ?? dir}\n\n${block}\n`;
-    } else if (existing.includes(START) && existing.includes(END)) {
-      next = existing.slice(0, existing.indexOf(START)) + block + existing.slice(existing.indexOf(END) + END.length);
+    } else if (existing.includes(START) || existing.includes(END)) {
+      // Exactly one start marker followed by exactly one end marker, or the file is left alone.
+      const [start, end] = [existing.indexOf(START), existing.indexOf(END)];
+      if (start < 0 || end < start || start !== existing.lastIndexOf(START) || end !== existing.lastIndexOf(END)) {
+        problems.push(`${readmePath}: index markers are not one start followed by one end; repair them by hand`);
+        next = existing;
+      } else {
+        next = existing.slice(0, start) + block + existing.slice(end + END.length);
+      }
     } else {
       next = `${existing.replace(/\n*$/, '\n')}\n## Folder index\n\n${block}\n`;
     }

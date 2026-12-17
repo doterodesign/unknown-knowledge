@@ -30,8 +30,9 @@ What 3.0 changes:
   records, and `--fields` lists what can be counted.
 - **Every answer carries a retrieval tier**: `covered`, `partial`, `none` or
   `unavailable`, defined in the
-  [interface guide](payload/protocol/engine-interface.md). The tier says whether
-  the right records were found, not whether they answer the question. The agent
+  [interface guide](payload/protocol/engine-interface.md). The tier is an
+  estimate from word matches of whether the right records were found, not proof
+  that they were and not a claim that they answer the question. The agent
   reads at most eight of them and decides: answered, partially answered, or not
   in the knowledge base.
 - **Permanent record IDs.** `K-NNNNNN`, `O-NNNNNN` and `D-NNNNNN` within each
@@ -56,7 +57,7 @@ task completion. The numbers, method, cost analysis and reports are in
 
 ## Quickstart
 
-`npx unknown-knowledge init` installs the stable `latest` release; a 3.0 pilot
+`npx unknown-knowledge@latest init` installs the stable `latest` release; a 3.0 pilot
 needs its exact version, listed under
 [current pilot release](docs/publishing.md#current-pilot-release). Existing installations should follow the
 [migration guide](https://github.com/doterodesign/unknown-knowledge/blob/main/docs/migration-3.md);
@@ -64,7 +65,7 @@ init refuses existing roots and does not overwrite client-owned records.
 
 ```bash
 cd your-repo
-npx unknown-knowledge init          # seeds unknown-knowledge/ and an agent wrapper
+npx unknown-knowledge@latest init   # seeds unknown-knowledge/ and an agent wrapper
 npm install --save-dev js-yaml      # the engine's one runtime dependency
 ```
 

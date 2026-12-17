@@ -33,7 +33,11 @@ word appears in the stores, the top three records match all of them, the top
 record carries at least three quarters of their weight and no second record
 matches nearly everything; `none` means the top three match under a fifth of
 the weight; `partial` is everything between; `unavailable` means a store did
-not load cleanly. Each searched record carries `relevance`, a fitted
+not load cleanly. Record IDs in the question are looked up exactly and those
+records are returned first; the signals and thresholds above are computed from
+the remaining words and the searched records only. A question that is only
+record IDs is `covered` when every requested ID was found, `partial` when some
+were and `none` when none were. Each searched record carries `relevance`, a fitted
 probability that the question needs it (records are ordered by it), and
 `via-alias` when a question word matched only one of the record's `aliases`. `fields` mode lists the metadata fields present in a
 selection with their most common values. `count` mode selects exactly by
