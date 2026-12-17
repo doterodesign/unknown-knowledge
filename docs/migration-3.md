@@ -36,7 +36,9 @@ Every other byte is copied unchanged. The result is an ordinary working-tree
 diff: review it, run `validate.js` and `validate-values.js`, regenerate the
 derived views with `derive.js --write`, and commit. `--dry-run` prints the
 old-to-new mapping to the terminal; nothing in the converted installation
-keeps it, and old IDs do not work as aliases afterwards.
+keeps it, and old IDs do not work as aliases afterwards. Proposal keys are
+random on every run, so a dry run's keys are a preview only: update anything
+that depends on them from the report the converting run prints.
 
 The converter refuses (exit 1, nothing written) when a source store has a
 defect it cannot carry over: a duplicate ID, a citation that names no record,

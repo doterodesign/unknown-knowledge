@@ -15,7 +15,7 @@
  * record; nothing is written. Exit 2: usage or environment failure.
  */
 import { randomUUID } from 'node:crypto';
-import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { dump } from 'js-yaml';
 import { parseArgs as parseFlags, UsageError } from '../lib/cli.js';
@@ -26,6 +26,7 @@ import { EXIT_CODES } from '../lib/exit-codes.js';
 
 export const USAGE = 'usage: migrate.js [--root <repo>] [--dry-run] [--json] [--namespace <uuid>] [--review <text>]';
 
+const STAGED = '.migrate-tmp';
 const DEFAULT_REVIEW = 'migrate.js 2.x to 3.0 conversion, reviewed as the conversion commit';
 
 /** Store-directory files the converter leaves alone, and what to do about each. */
@@ -81,7 +82,20 @@ export function main(argv) {
     proposalKey: (kind) => `proposal:${kind}:${randomUUID()}`,
   });
   if (result.ok && !dryRun) {
-    for (const file of result.files) writeFileSync(join(kitRoot, file.file), file.bytes);
+    // Stage every file beside its target first, so a failed write (full disk,
+    // permissions) leaves the 2.x stores exactly as they were.
+    const staged = [];
+    try {
+      for (const file of result.files) {
+        const target = join(kitRoot, file.file);
+        writeFileSync(`${target}${STAGED}`, file.bytes, { flag: 'wx' });
+        staged.push(target);
+      }
+    } catch (error) {
+      for (const target of staged) rmSync(`${target}${STAGED}`, { force: true });
+      throw error;
+    }
+    for (const target of staged) renameSync(`${target}${STAGED}`, target);
     // Written last: its presence marks a finished conversion.
     writeFileSync(join(kitRoot, '_identity.yaml'), dump(result.identity, { lineWidth: -1 }));
   }

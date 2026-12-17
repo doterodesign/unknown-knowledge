@@ -121,7 +121,7 @@ test('a converted installation is refused a second time', () => {
   const result = run('migrate.js', '--root', root);
   assert.equal(result.status, 2);
   assert.match(result.stderr, /already in 3\.0 format/);
-  assert.equal(run('migrate.js', '--root', installation('policy')).status, 2, 'the canonical 3.0 fixture too');
+  assert.equal(run('migrate.js', '--root', installation('policy'), '--dry-run').status, 2, 'the canonical 3.0 fixture too');
 });
 
 test('a 2.x store with a dangling citation is refused and left untouched', () => {
@@ -134,6 +134,18 @@ test('a 2.x store with a dangling citation is refused and left untouched', () =>
   assert.equal(result.status, 1);
   assert.equal(result.report.code, 'invalid-source-inventory');
   assert.ok(result.report.diagnostics.some((row) => row.code === 'missing-source-reference'), result.stdout);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('a write that cannot be staged leaves every store file as it was', () => {
+  const root = join(scratch, 'unstaged');
+  cpSync(join(scratch, '2x', 'cultural-research-01'), root, { recursive: true, verbatimSymlinks: true });
+  // The converter stages each file as <name>.migrate-tmp and refuses to overwrite one.
+  const files = migrate(root, '--dry-run').report.files;
+  writeFileSync(join(root, 'unknown-knowledge', `${files.at(-1)}.migrate-tmp`), 'in the way');
+  const before = snapshot(root);
+  const result = run('migrate.js', '--root', root);
+  assert.notEqual(result.status, 0);
   assert.deepEqual(snapshot(root), before);
 });
 
