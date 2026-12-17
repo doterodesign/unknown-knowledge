@@ -16,6 +16,7 @@ import { prepareBaselineRuntime, materializeTask } from '../acceptance/retrieval
 import { bundleDepth } from '../acceptance/retrieval/benchmark.js';
 import { askPayload, loadAskIndex } from '../payload/engine/lib/ask-service.js';
 import { loadStores, storeHealth } from '../payload/engine/lib/load-stores.js';
+import { replaceFiles } from '../payload/engine/commands/migrate.js';
 import { installation } from './helpers/canonical.js';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
@@ -137,16 +138,27 @@ test('a 2.x store with a dangling citation is refused and left untouched', () =>
   assert.deepEqual(snapshot(root), before);
 });
 
-test('a write that cannot be staged leaves every store file as it was', () => {
-  const root = join(scratch, 'unstaged');
-  cpSync(join(scratch, '2x', 'cultural-research-01'), root, { recursive: true, verbatimSymlinks: true });
-  // The converter stages each file as <name>.migrate-tmp and refuses to overwrite one.
-  const files = migrate(root, '--dry-run').report.files;
-  writeFileSync(join(root, 'unknown-knowledge', `${files.at(-1)}.migrate-tmp`), 'in the way');
+test('a failed write puts back every file already written', () => {
+  const root = join(scratch, 'put-back');
+  mkdirSync(root);
+  writeFileSync(join(root, 'a.yaml'), 'old a');
+  writeFileSync(join(root, 'b.yaml'), 'old b');
   const before = snapshot(root);
-  const result = run('migrate.js', '--root', root);
-  assert.notEqual(result.status, 0);
+  const files = [
+    { file: 'a.yaml', bytes: 'new a', before: Buffer.from('old a') },
+    { file: 'b.yaml', bytes: 'new b', before: Buffer.from('old b') },
+    { file: '_identity.yaml', bytes: 'ledger', before: null },
+  ];
+  // The disk fills while the last file is being written.
+  const failing = (path, bytes) => {
+    writeFileSync(path, path.endsWith('_identity.yaml') ? 'led' : bytes);
+    if (path.endsWith('_identity.yaml')) throw new Error('ENOSPC');
+  };
+  assert.throws(() => replaceFiles(root, files, failing), /ENOSPC/);
   assert.deepEqual(snapshot(root), before);
+  replaceFiles(root, files);
+  assert.equal(readFileSync(join(root, 'b.yaml'), 'utf8'), 'new b');
+  assert.equal(readFileSync(join(root, '_identity.yaml'), 'utf8'), 'ledger');
 });
 
 test('a converted file keeps the mode of the file it replaces', { skip: process.platform === 'win32' }, () => {
