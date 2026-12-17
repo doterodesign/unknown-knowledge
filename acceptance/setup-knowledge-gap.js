@@ -1,3 +1,4 @@
+// Builds the disposable client repository for the A5 knowledge-gap walkthrough.
 import { appendFileSync, chmodSync, cpSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

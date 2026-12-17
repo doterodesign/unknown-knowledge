@@ -1,3 +1,4 @@
+// Subject assignment lists: absent, empty, malformed and duplicate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readAssignments, buildAssignmentIndex } from '../payload/engine/lib/subject-assignments.js';

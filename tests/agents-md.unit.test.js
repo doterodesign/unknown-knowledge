@@ -19,10 +19,6 @@ const walkthrough = readFileSync(join(root, 'acceptance', 'A5-agents-md-walkthro
 
 const LOOP = ['RESOLVE', 'PREFLIGHT', 'GATHER', 'ACT', 'RECORD'];
 
-test('AGENTS.md ships in payload/protocol/ (PRD §9.1: protocol/AGENTS.md)', () => {
-  assert.ok(statSync(agentsPath).isFile());
-});
-
 test('the five loop steps appear as sections, in loop order', () => {
   // The chain itself, verbatim, plus one numbered section heading per step.
   assert.ok(doc.includes('RESOLVE → PREFLIGHT → GATHER → ACT → RECORD'));

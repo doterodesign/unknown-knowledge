@@ -1,3 +1,4 @@
+// The three record-file shapes, raw bytes and full-file schema failures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';

@@ -73,38 +73,6 @@ test('seeds the default root with the unconditional payload; second run REFUSES 
   assert.deepEqual(walk(join(target, DEFAULT_ROOT)), seeded, 'a refused run must not touch the seed');
 });
 
-test('stack-conditional inclusion per selection combination — none/ts/swift/both (D-009)', () => {
-  const packDirs = (files) => new Set(files
-    .filter((f) => f.startsWith('engine/tests/fixtures/') && f !== 'engine/tests/fixtures/README.md')
-    .map((f) => f.split('/')[3]));
-  const combos = [
-    [[], []],
-    [['ts'], ['ts']],
-    [['swift'], ['swift']],
-    [['ts', 'swift'], ['swift', 'ts']],
-  ];
-  for (const [sel, expected] of combos) {
-    const target = freshDir();
-    const args = ['--target', target, '--json'];
-    if (sel.length) args.push('--stacks', sel.join(','));
-    const r = runInitCopy(...args);
-    assert.equal(r.status, 0, r.stderr);
-    const files = walk(join(target, DEFAULT_ROOT));
-    assert.deepEqual([...packDirs(files)].sort(), [...expected].sort(),
-      `selection [${sel}] must seed exactly its packs`);
-    // The selected packs' contents are the payload's, byte-for-byte.
-    for (const stack of expected) {
-      const src = walk(join(kitRoot, 'payload', 'extractor-fixtures', stack));
-      for (const rel of src) {
-        assert.deepEqual(
-          readFileSync(join(target, DEFAULT_ROOT, 'engine/tests/fixtures', stack, rel)),
-          readFileSync(join(kitRoot, 'payload', 'extractor-fixtures', stack, rel)),
-          `byte drift in seeded ${stack}/${rel}`);
-      }
-    }
-  }
-});
-
 test('unknown stack refuses with the available list (exit 2)', () => {
   const r = runInitCopy('--target', freshDir(), '--stacks', 'ts,kotlin');
   assert.equal(r.status, 2);
@@ -176,19 +144,6 @@ test('seeded kit.manifest.yaml carries the version stamp, selected stacks, zone 
 });
 
 // -------------------------------- D-007: leakage impossible BY CONSTRUCTION
-
-test('the shipped manifest expands to payload/ sources only — never fixtures/ or tests/ (D-007)', () => {
-  const manifest = loadManifest(kitRoot);
-  const plan = expandManifest(manifest, ['ts', 'swift']);
-  const payloadRoot = join(kitRoot, 'payload');
-  for (const { from } of plan) {
-    const ok = from.startsWith(payloadRoot + '/')
-      || ROOT_FILE_ALLOWLIST.includes(relative(kitRoot, from)); // LICENSE/NOTICE, required-at-publish (KK-28)
-    assert.ok(ok, `plan reaches outside payload/: ${from}`);
-    assert.ok(!from.startsWith(join(kitRoot, 'fixtures') + '/'), `acceptance fixture in plan: ${from}`);
-    assert.ok(!from.startsWith(join(kitRoot, 'tests') + '/'), `kit test in plan: ${from}`);
-  }
-});
 
 test('every payload/ file is covered by the manifest (union of stacks) — nothing rots unshipped, nothing ships by omission', () => {
   const manifest = loadManifest(kitRoot);

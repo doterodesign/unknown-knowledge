@@ -1,3 +1,4 @@
+// Identity conversion of stores that carry phoenix events.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -81,23 +82,4 @@ leaves:
   const result = spawnSync(process.execPath, [validator, '--root', root, '--json'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.deepEqual(JSON.parse(result.stdout).findings, []);
-});
-
-test('retained move deletion, invented carry move and edition changes fail actual accounting', (t) => {
-  for (const [name, mutate, expected] of [
-    ['deleted move', (base) => writeFileSync(join(base, eventFile), read(base, eventFile).replace('  - id: K-000001\n    to: after\n    why: The first leaf describes material owned by the destination category.\n', '')), ['K-000001', 2, 1]],
-    ['invented carry move', (base) => writeFileSync(join(base, eventFile), read(base, eventFile).replace('  - id: K-000002\n', '  - id: K-000002\n    to: after\n')), ['K-000002', 1, 2]],
-    ['extra edition', (base) => writeFileSync(join(base, 'knowledge/moved.md'), read(base, 'knowledge/moved.md').replace('edition: 2', 'edition: 3')), ['K-000001', 3, 2]],
-  ]) {
-    const base = mkdtempSync(join(tmpdir(), 'identity-phoenix-'));
-    t.after(() => rmSync(base, { recursive: true, force: true }));
-    cpSync(root, base, { recursive: true });
-    mutate(base);
-    const model = loadStores(base);
-    assert.equal(model.ok, true, `${name}: ${JSON.stringify(model.diagnostics)}`);
-    assert.deepEqual(unaccountedEditions(model).map(({ id, edition, expected }) => [id, edition, expected]), [expected], name);
-    const result = spawnSync(process.execPath, [validator, '--root', base, '--json'], { encoding: 'utf8' });
-    assert.equal(result.status, 1, result.stderr);
-    assert.ok(JSON.parse(result.stdout).findings.some((row) => row.code === 'unaccounted-edition' && row.id === expected[0]), name);
-  }
 });

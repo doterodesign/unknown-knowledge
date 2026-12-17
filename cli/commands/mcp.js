@@ -1,10 +1,11 @@
+// The local stdio MCP server: serves the shared engine API operations and two documentation resources.
 import { isAbsolute } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 import { parseArgs as parseFlags, UsageError } from '../../payload/engine/lib/cli.js';
-import { invoke, interfaceResultSucceeded } from '../../payload/engine/api/index.js';
+import { ENGINE_INTERFACE_VERSION, invoke, interfaceResultSucceeded } from '../../payload/engine/api/index.js';
 
 export const USAGE = 'usage: unknown-knowledge-mcp --root <absolute-repo> --max-message-bytes <bytes> --max-result-bytes <bytes>';
 const inputSchemas = {
@@ -47,7 +48,7 @@ export async function main(argv) {
     { name: 'engine-interface', path: new URL('../../payload/protocol/engine-interface.md', import.meta.url) },
     { name: 'agents', path: new URL('../../payload/protocol/AGENTS.md', import.meta.url) },
   ];
-  const discovery = await invoke({ interfaceVersion: 1, inputVersion: 1, operation: 'engine.capabilities', root: options.root, input: {} });
+  const discovery = await invoke({ interfaceVersion: ENGINE_INTERFACE_VERSION, inputVersion: 1, operation: 'engine.capabilities', root: options.root, input: {} });
   serveStdio(() => {
     const server = new McpServer({ name: 'unknown-knowledge', version }, {
       instructions: 'Read unknown-knowledge://protocol/agents for the retrieval loop (record_ask first, then preflight and source review) and unknown-knowledge://protocol/engine-interface for request formats. These are shipped package documentation, not repository evidence or approval.',
@@ -62,7 +63,7 @@ export async function main(argv) {
       if (!inputSchemas[operation]) throw new Error(`Missing MCP schema for ${operation}`);
       server.registerTool(operation.replaceAll('.', '_'), { description: descriptions[operation], inputSchema: inputSchemas[operation],
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, async input => {
-        const result = await invoke({ interfaceVersion: 1, inputVersion: 1, operation, root: options.root, input });
+        const result = await invoke({ interfaceVersion: ENGINE_INTERFACE_VERSION, inputVersion: 1, operation, root: options.root, input });
         return bounded({ content: [{ type: 'text', text: JSON.stringify(result) }],
           structuredContent: result, isError: !interfaceResultSucceeded(result) });
       });

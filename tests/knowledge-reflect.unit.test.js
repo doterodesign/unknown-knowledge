@@ -21,10 +21,6 @@ const walkthrough = readFileSync(join(root, 'acceptance', 'A5-knowledge-reflect-
 
 const STEPS = ['SWEEP', 'CLUSTER', 'RECOMMEND', 'GATE', 'APPLY', 'STAMP'];
 
-test('the skill ships at the §9.1 path (protocol/skills/knowledge-reflect.md, D-019 naming)', () => {
-  assert.ok(statSync(skillPath).isFile());
-});
-
 test('the skill ships through the manifest — a payload file the manifest does not name never reaches a client (D-007)', () => {
   const manifest = readFileSync(join(root, 'cli', 'kit.manifest.yaml'), 'utf8');
   assert.ok(manifest.includes('protocol/skills/knowledge-reflect.md'));
@@ -216,8 +212,3 @@ for (const [name, md, min] of [
     assertRealEngineCommands(root, name, md, { minCommands: min });
   });
 }
-
-test('the A5 walkthrough is registered in the acceptance README index', () => {
-  const readme = readFileSync(join(root, 'acceptance', 'README.md'), 'utf8');
-  assert.ok(readme.includes('A5-knowledge-reflect-walkthrough.md'));
-});

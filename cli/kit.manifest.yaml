@@ -20,9 +20,6 @@
 # the §6 seed marker — init REFUSES any existing root, even a partial seed.
 schema-version: 1
 
-defaults:
-  root: unknown-knowledge # default seeded root dir — visible, never dotted (§6)
-
 # ------------------------------------------------------------- unconditional
 # Seeded for every stack selection, including config-only (no stacks).
 unconditional:

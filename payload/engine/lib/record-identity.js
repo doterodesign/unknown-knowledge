@@ -35,11 +35,6 @@ function entryIdentityMatches(id, entry) {
     && (!Object.hasOwn(entry, 'identity') || entry.identity === id);
 }
 
-export const IDENTITY_OPERATION_CODES = Object.freeze([
-  'invalid-selection', 'invalid-model', 'unsupported-identity-format',
-  'invalid-namespace', 'unavailable-store', 'unavailable-proposals', 'invalid-record',
-]);
-
 /** Operation failures are not reference lookup outcomes such as `missing`. */
 export class IdentityOperationError extends Error {
   constructor(code, details = {}) {

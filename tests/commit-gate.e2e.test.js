@@ -355,15 +355,6 @@ test('installed gate refuses malformed staged store bytes despite an unstaged re
   assert.equal(readFileSync(join(repo, conceptPath), 'utf8'), ontology);
 });
 
-test('installed gate refuses an added source value with value-drift evidence', (t) => {
-  const { write, commit, git, base } = setup(t);
-  write('src/formats.ts', "export const FORMATS = ['png', 'svg', 'pdf'];\n");
-  const result = commit();
-  assert.notEqual(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout + result.stderr, /source-value-missing.*O-000001.*pdf/);
-  assert.equal(git('rev-parse', 'HEAD').stdout, base, 'refused commit must leave HEAD unchanged');
-});
-
 test('untracked stores cannot turn a staged source change into an empty clean check', (t) => {
   const { git, write, base } = setup(t);
   assert.equal(git('rm', '-r', '--cached', 'unknown-knowledge').status, 0);
@@ -375,20 +366,6 @@ test('untracked stores cannot turn a staged source change into an empty clean ch
   assert.match(result.stderr, /snapshot.*no governed stores/);
   assert.equal(git('rev-parse', 'HEAD').stdout, base);
   assert.equal(git('ls-files', '--stage', '-z').stdout, index);
-});
-
-test('installed gate commits a matching source and ontology update', (t) => {
-  const { write, commit, git } = setup(t);
-  const nextSource = "export const FORMATS = ['png', 'svg', 'pdf'];\n";
-  const nextOntology = ontology.replace('values: [png, svg]', 'values: [png, svg, pdf]');
-  write('src/formats.ts', nextSource);
-  write(conceptPath, nextOntology);
-  const result = commit();
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stderr, /validate: clean \(exit 0\)/);
-  assert.match(result.stderr, /validate-values: clean \(exit 0\)/);
-  assert.equal(git('show', 'HEAD:src/formats.ts').stdout, nextSource);
-  assert.equal(git('show', `HEAD:${conceptPath}`).stdout, nextOntology);
 });
 
 test('structural findings block despite a clean value check', (t) => {

@@ -1,3 +1,4 @@
+// Vocabulary registry projection: minting, suppression and duplicates.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { indexRegistryValues } from '../payload/engine/lib/registry-values.js';

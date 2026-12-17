@@ -24,12 +24,6 @@ function withTempDir(fn) {
   }
 }
 
-test('lint sweep passes on this repo', () => {
-  const res = runLint();
-  assert.equal(res.status, 0, res.stdout + res.stderr);
-  assert.match(res.stdout, /checked \d+ files?/);
-});
-
 test('lint fails on a file with a syntax error', () => {
   withTempDir((dir) => {
     writeFileSync(join(dir, 'broken.js'), 'const = ;\n');

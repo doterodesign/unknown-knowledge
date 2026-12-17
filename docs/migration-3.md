@@ -1,7 +1,8 @@
 # Migrating to the 3.0 pilot
 
-`3.0.0-rc.1` is a release candidate on npm's `next` channel. Install the exact
-version during a pilot. `latest` remains the stable 2.1.0 release.
+3.0 is published as release candidates on npm's `next` channel; the
+[current pilot release](publishing.md#current-pilot-release) names the version.
+Install that exact version during a pilot.
 
 ## Converting 2.x stores — unreleased
 
@@ -9,7 +10,9 @@ version during a pilot. `latest` remains the stable 2.1.0 release.
 Ontology and `D-` for Decisions, allocated in the installation's
 `_identity.yaml`. A 2.x installation converts once, with the 3.0 engine's
 `migrate.js`, after the vendored engine has been upgraded (see the next
-section):
+section). The published `3.0.0-rc.1` pilot does not contain `migrate.js`; the
+converter ships with the next published release candidate, so these commands
+do not work on an rc.1 installation:
 
 ```bash
 node unknown-knowledge/engine/migrate.js --root . --dry-run   # print the mapping, write nothing
@@ -35,12 +38,17 @@ Every other byte is copied unchanged. The result is an ordinary working-tree
 diff: review it, run `validate.js` and `validate-values.js`, regenerate the
 derived views with `derive.js --write`, and commit. `--dry-run` prints the
 old-to-new mapping to the terminal; nothing in the converted installation
-keeps it, and old IDs do not work as aliases afterwards.
+keeps it, and old IDs do not work as aliases afterwards. Proposal keys are
+random on every run, so a dry run's keys are a preview only: update anything
+that depends on them from the report the converting run prints.
 
 The converter refuses (exit 1, nothing written) when a source store has a
 defect it cannot carry over: a duplicate ID, a citation that names no record,
 or a document it cannot parse. Fix those in the 2.x stores and run it again.
 It refuses (exit 2) an installation that already has `_identity.yaml`.
+If a write fails part-way, it puts back the files it had already written;
+when one cannot be put back, the error names it and the working-tree changes
+must be discarded before the next run.
 Non-empty `_rules.yaml` files and unknown files inside the store directories
 are listed as "not converted" for review by hand. Start from a clean branch so
 the conversion diff is the whole diff. To undo it before committing, discard

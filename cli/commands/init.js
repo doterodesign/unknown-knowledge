@@ -18,8 +18,8 @@
  * wrapper (.github/copilot-instructions.md), and only when the user selects
  * the copilot platform.
  *
- * npx-ability: package.json maps bin "unknown-knowledge" → this file. The
- * is published through GitHub Actions with provenance (docs/publishing.md).
+ * npx-ability: package.json maps bin "unknown-knowledge" → cli/init.js. The
+ * package is published through GitHub Actions with provenance (docs/publishing.md).
  * For local development, run `node cli/init.js init`; release verification
  * runs `npx unknown-knowledge@<version> init` from a fresh npm cache.
  *

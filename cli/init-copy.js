@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * cli/init-copy.js — the entry shim (UCS-956/UCS-950).
+ * cli/init-copy.js — the entry shim for the flags-only copy seam (UCS-956/UCS-950).
  *
  * Statically imports NOTHING. Node exits 1 on an unhandled ES module load
  * error, and exit 1 means FINDINGS (PRD §5) — so a SyntaxError or a missing
@@ -8,7 +8,7 @@
  * problems. Init never emits findings at all: exit 1 must be unreachable.
  *
  * The command lives in commands/init-copy.js. The invocation path is unchanged —
- * this file is what `npx unknown-knowledge` runs.
+ * this file is the flags-only copy seam the acceptance harness runs.
  */
 try {
   const [{ boot }, command] = await Promise.all([

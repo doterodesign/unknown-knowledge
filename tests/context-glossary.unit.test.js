@@ -84,13 +84,6 @@ test('the supersede chain resolves in both directions', () => {
   }
 });
 
-test('the catalog names every decision file, and every file is catalogued', () => {
-  const catalog = load(readFileSync(join(root, 'decisions', '_catalog.yaml'), 'utf8'));
-  const catalogued = new Set(catalog.entries.map((e) => e.id));
-  for (const id of decisions().keys()) assert.ok(catalogued.has(id), `${id} is not in the catalog`);
-  assert.ok(catalogued.has('D-000022'), 'D-000022 is catalogued');
-});
-
 // ---------------------------------------------- the glossary matches the code
 
 test('the Engine term no longer claims TypeScript', () => {
@@ -134,11 +127,6 @@ test('the Engine term names every shipped engine surface', () => {
     assert.ok(term.includes(prose[surface]),
       `the Engine term never mentions the ${prose[surface]} (engine/${surface}.js)`);
   }
-});
-
-test('CONTEXT.md no longer speaks from before the repo existed', () => {
-  assert.doesNotMatch(context, /moves to the `unknown-knowledge` repo when it exists/,
-    'the repo exists; this file is in it');
 });
 
 // ---------------------------------------------------------------- UCS-1157

@@ -8,7 +8,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,7 @@ import { prepareBaselineRuntime, materializeTask } from '../acceptance/retrieval
 import { bundleDepth } from '../acceptance/retrieval/benchmark.js';
 import { askPayload, loadAskIndex } from '../payload/engine/lib/ask-service.js';
 import { loadStores, storeHealth } from '../payload/engine/lib/load-stores.js';
+import { replaceFiles } from '../payload/engine/commands/migrate.js';
 import { installation } from './helpers/canonical.js';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
@@ -121,7 +122,7 @@ test('a converted installation is refused a second time', () => {
   const result = run('migrate.js', '--root', root);
   assert.equal(result.status, 2);
   assert.match(result.stderr, /already in 3\.0 format/);
-  assert.equal(run('migrate.js', '--root', installation('policy')).status, 2, 'the canonical 3.0 fixture too');
+  assert.equal(run('migrate.js', '--root', installation('policy'), '--dry-run').status, 2, 'the canonical 3.0 fixture too');
 });
 
 test('a 2.x store with a dangling citation is refused and left untouched', () => {
@@ -135,6 +136,39 @@ test('a 2.x store with a dangling citation is refused and left untouched', () =>
   assert.equal(result.report.code, 'invalid-source-inventory');
   assert.ok(result.report.diagnostics.some((row) => row.code === 'missing-source-reference'), result.stdout);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('a failed write puts back every file already written', () => {
+  const root = join(scratch, 'put-back');
+  mkdirSync(root);
+  writeFileSync(join(root, 'a.yaml'), 'old a');
+  writeFileSync(join(root, 'b.yaml'), 'old b');
+  const before = snapshot(root);
+  const files = [
+    { file: 'a.yaml', bytes: 'new a', before: Buffer.from('old a') },
+    { file: 'b.yaml', bytes: 'new b', before: Buffer.from('old b') },
+    { file: '_identity.yaml', bytes: 'ledger', before: null },
+  ];
+  // The disk fills while the last file is being written.
+  const failing = (path, bytes) => {
+    writeFileSync(path, path.endsWith('_identity.yaml') ? 'led' : bytes);
+    if (path.endsWith('_identity.yaml')) throw new Error('ENOSPC');
+  };
+  assert.throws(() => replaceFiles(root, files, failing), /ENOSPC/);
+  assert.deepEqual(snapshot(root), before);
+  replaceFiles(root, files);
+  assert.equal(readFileSync(join(root, 'b.yaml'), 'utf8'), 'new b');
+  assert.equal(readFileSync(join(root, '_identity.yaml'), 'utf8'), 'ledger');
+});
+
+test('a converted file keeps the mode of the file it replaces', { skip: process.platform === 'win32' }, () => {
+  const root = join(scratch, 'modes');
+  cpSync(join(scratch, '2x', 'cultural-research-01'), root, { recursive: true, verbatimSymlinks: true });
+  const [file] = migrate(root, '--dry-run').report.files;
+  const target = join(root, 'unknown-knowledge', file);
+  chmodSync(target, 0o600);
+  assert.equal(migrate(root).status, 0);
+  assert.equal(statSync(target).mode & 0o777, 0o600);
 });
 
 test('ask finds every pilot gold bundle on the converted stores', () => {

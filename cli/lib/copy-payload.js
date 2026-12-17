@@ -36,8 +36,9 @@ import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { load, YAMLException } from 'js-yaml';
 import { isIdentityUuid } from '../../payload/engine/lib/record-identity.js';
 import { EngineRefusal } from '../../payload/engine/lib/engine-refusal.js';
+import { KIT_DIR_DEFAULT } from '../../payload/engine/lib/kit-root.js';
 
-export const DEFAULT_ROOT = 'unknown-knowledge';
+export const DEFAULT_ROOT = KIT_DIR_DEFAULT;
 export const MANIFEST_FILE = join('cli', 'kit.manifest.yaml');
 export const SEEDED_MANIFEST = 'kit.manifest.yaml';
 const IDENTITY_FILE = '_identity.yaml';
@@ -194,8 +195,7 @@ export function loadManifest(kitRoot, manifestPath = join(kitRoot, MANIFEST_FILE
   }
 
   const zones = doc.zones ?? {};
-  const defaults = doc.defaults ?? {};
-  return { manifestPath, kitRoot, payloadRoot, sections, platforms, create, rootFiles, zones, defaults };
+  return { manifestPath, kitRoot, payloadRoot, sections, platforms, create, rootFiles, zones };
 }
 
 /** Every file beneath dir (relative /-joined paths), sorted; symlinks refused. */

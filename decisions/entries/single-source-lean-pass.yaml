@@ -1,0 +1,54 @@
+schema-version: 2
+entries:
+  - id: "proposal:decision:55ce1c9a-cf7b-4559-b440-4a226db9d114"
+    title: "Each current fact has one home; other documents link to it, and unreferenced copies leave the repository"
+    category: "governance"
+    status: "proposed"
+    date: "2026-12-16"
+    deciders: ["Implementation agent (proposal author) at the user's request for a single-source, lean review; acceptance pending"]
+    context: >
+      A review of 3.0.0-rc.21 found the same current facts written by hand in
+      several places: the working version in README, the pilot and stable npm
+      versions in three documents, the semver rule in four, the retrieval and
+      agent-evaluation results in README and acceptance/retrieval/README.md,
+      the commit-gate contract in README and the seeded guide, and the kit
+      directory name and store-directory list in two modules each. It also
+      found statements the code no longer supports (CI comments deferring A1,
+      a private-package guard, query output version 2, a superseded Decision
+      cited for the engine dependency, point-in-time test counts), four A5
+      walkthroughs missing from their index, two exports and one report branch
+      nothing reached, eight byte copies of curation files in
+      fixtures/canonical that nothing read, six .gitkeep files in directories
+      that have content, and 31 design notes under docs/agents that no
+      document, Decision or changelog entry referenced.
+    decision: >
+      Give each fact one home and link to it. The working version lives in
+      package.json and CHANGELOG.md; published versions in docs/publishing.md;
+      the semver rule at the top of CHANGELOG.md; retrieval and evaluation
+      results in acceptance/retrieval/README.md; retrieval-tier definitions in
+      payload/protocol/engine-interface.md; the commit-gate contract in
+      payload/docs/README.md; PR rules in CONTRIBUTING.md; the kit directory
+      name and store directories in payload/engine/lib/kit-root.js; the
+      interface version in payload/engine/api/index.js. Correct the stale
+      statements, index every A5 walkthrough, and delete the unreached code,
+      the unread fixture copies, the redundant .gitkeep files and the 31
+      unreferenced design notes. This changes one earlier choice: the
+      evidence-pruning proposal kept design notes for features that still
+      exist; notes nothing references now leave as well, and Git history keeps
+      them.
+    consequences: >
+      README no longer needs an edit for each version bump or new measurement.
+      A reader of README follows a link for numbers, thresholds and hook
+      wiring. Root AGENTS.md still summarizes the PR rules for agents beside
+      CONTRIBUTING.md, by design. Left for separate decisions because they
+      change behavior or governance, not duplication: wording in the shipped
+      skills that still describes a reviewed publication step, walkthroughs
+      that predate ask, the 39 rejected proposal Decisions, near-copy test
+      fixture families, the two init commands' shared seeding steps, three
+      frontmatter splitters, and the separate tokenizers in resolve and ask.
+      Alternatives rejected: generating README sections from the canonical
+      files (a build step the kit does not have) and keeping the unreferenced
+      notes in an archive directory (Git already archives them). The user
+      asked for this review in the session that produced it; that request is
+      not acceptance or publication of this Decision.
+    relates-to: {"concepts": [], "leaves": [], "decisions": ["D-000021", "D-000022", "proposal:decision:95b9b1ee-2bc0-442c-9e3d-87dbb83e0b19"]}

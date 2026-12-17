@@ -467,7 +467,11 @@ function tokenRanges(bytes, start, end, token) {
  */
 export function convertStoreDocuments(documents, { namespace, publication, proposalKey }) {
   const inventory = inventorySourceDocuments(documents);
-  if (!inventory.ok) return { ok: false, code: 'invalid-source-inventory', diagnostics: inventory.diagnostics };
+  // A duplicate ID is only a warning to the inventory (the offline planner can
+  // adjudicate it); the converter has no adjudications, so it refuses.
+  if (!inventory.ok || inventory.diagnostics.some((row) => row.code === 'duplicate-source-id')) {
+    return { ok: false, code: 'invalid-source-inventory', diagnostics: inventory.diagnostics };
+  }
   const payloads = inventory.records.filter((record) => record.availability !== 'declared-only');
   const byId = new Map();
   for (const record of inventory.records) byId.set(record.id, [...(byId.get(record.id) ?? []), record]);

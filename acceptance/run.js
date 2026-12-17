@@ -637,10 +637,6 @@ process.stdout.write(
   'unknown-knowledge acceptance harness (KK-16) — PRD §10 criteria vs fixtures/swift-app + fixtures/ts-app\n\n');
 for (const entry of report.sort((a, b) => a.id.localeCompare(b.id))) {
   const { id } = entry;
-  if (entry.deferred) {
-    process.stdout.write(`${id}: DEFERRED — ${TITLES[id]}: ${entry.deferred}\n`);
-    continue;
-  }
   if (entry.manual) {
     process.stdout.write(`${id}: MANUAL — ${TITLES[id]}: ${entry.manual}\n`);
     continue;

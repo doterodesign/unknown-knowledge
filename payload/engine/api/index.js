@@ -68,7 +68,7 @@ function recordAsk(root, input) {
   const mode = input.mode ?? 'search';
   const text = input.question ?? '';
   const where = input.where ?? [];
-  const integer = (value, fallback, max) => (value === undefined ? fallback : value);
+  
   requireInput(['search', 'count', 'fields'].includes(mode) && typeof text === 'string'
     && (mode !== 'search' || text.trim()) && (mode !== 'count' || typeof input.countBy === 'string')
     && Array.isArray(where) && where.every((c) => closed(c, ['field', 'value']) && typeof c.field === 'string' && typeof c.value === 'string')
@@ -77,7 +77,7 @@ function recordAsk(root, input) {
   try {
     return askPayload(askIndexes.get([root]), {
       mode, text: text.trim(), where, countBy: input.countBy ?? null, under: input.under ?? null,
-      limit: integer(input.limit, 8), top: integer(input.top, 10),
+      limit: input.limit ?? 8, top: input.top ?? 10,
     });
   } catch (error) {
     if (error instanceof UnknownFieldError) throw new InterfaceRefusal('unknown-field', error.message);

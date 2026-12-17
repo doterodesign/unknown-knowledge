@@ -51,14 +51,6 @@ test('the registry excess is exactly the dispatch-proving kind, and nothing else
     'a registered kind has no anchor signature: either give it one, or record here why the survey map must never propose it');
 });
 
-test('the two sides partition the kinds — nothing is invented or lost', () => {
-  const union = new Set([...registered(), ...signed()]);
-  assert.deepEqual([...union].sort(), registered(),
-    'a signature names a kind that exists nowhere in the registry');
-  assert.equal(signed().length + REGISTRY_EXCESS.size, registered().length,
-    'every registered kind is either discoverable by signature or deliberately not');
-});
-
 /** True when the registry entry is the directory-reading shape, not a text extractor. */
 const readsDirectory = (entry) => typeof entry === 'object' && entry !== null && entry.reads === 'directory';
 

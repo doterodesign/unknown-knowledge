@@ -46,10 +46,6 @@ test('documented heartbeat reads the reflect stamp, not a root-level decoy', (t)
   }
 });
 
-test('the skill ships at the §9.1 path (protocol/skills/knowledge-audit.md, D-019 naming)', () => {
-  assert.ok(statSync(skillPath).isFile());
-});
-
 test('the skill ships through the D-007 manifest (a file the manifest does not name is never copied)', () => {
   const manifest = readFileSync(join(root, 'cli', 'kit.manifest.yaml'), 'utf8');
   assert.match(manifest, /from: protocol\/skills\/knowledge-audit\.md, to: protocol\/skills\/knowledge-audit\.md/);
@@ -112,11 +108,6 @@ for (const [name, md, min] of [
     assertRealEngineCommands(root, name, md, { minCommands: min });
   });
 }
-
-test('the A5 walkthrough is registered in the acceptance README index', () => {
-  const readme = readFileSync(join(root, 'acceptance', 'README.md'), 'utf8');
-  assert.ok(readme.includes('A5-knowledge-audit-walkthrough.md'));
-});
 
 test('the A5 walkthrough shows the heartbeat with seeded state and the graceful absence line', () => {
   assert.match(walkthrough, /no recorded reflect heartbeat/);

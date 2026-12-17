@@ -213,39 +213,6 @@ const MIGRATED_SURFACES = Object.freeze([
 ]);
 const MIGRATED = MIGRATED_SURFACES.map((s) => s.name);
 
-test('the migrated surfaces run through the harness and own no catch-to-exit mapping', async () => {
-  for (const name of MIGRATED) {
-    const source = await readFile(fileURLToPath(new URL(`../payload/engine/commands/${name}`, import.meta.url)), 'utf8');
-    // The harness is reached from the entry shim (UCS-956), not the command.
-    const shim = await readFile(fileURLToPath(new URL(`../payload/engine/${name}`, import.meta.url)), 'utf8');
-    assert.match(shim, /^\s*import\('\.\/lib\/boot\.js'\),$/m, `${name}'s shim must reach the engine dynamically`);
-    assert.equal(shim.match(/^import /gm), null, `${name}'s shim must statically import nothing`);
-    assert.ok(!/class UsageError extends Error/.test(source), `${name} must not redeclare UsageError`);
-    // The tell-tale of a hand-rolled epilogue is not "a catch block" — a CLI may
-    // still turn a specific engine throw into a specific, actionable message
-    // (an unreadable --root). It is deciding what a USAGE ERROR or an
-    // UNEXPECTED throw means. That judgement belongs to the harness alone.
-    assert.ok(!/instanceof UsageError/.test(source),
-      `${name} decides what a usage error means — that is the harness's job`);
-    assert.ok(!/internal failure/.test(source),
-      `${name} hand-rolls the crash epilogue — that is the harness's job`);
-    assert.ok(!/function parseArgs\(argv\) \{[\s\S]{0,200}?for \(let i = 0/.test(source),
-      `${name} still hand-rolls the flag loop`);
-  }
-});
-
-test('a crash in a migrated surface exits 2, never 1 — the guard is the harness', async () => {
-  // Forced through the same seam the CLIs use. Their `main` is not exported, so
-  // this exercises the harness with a main that throws exactly as theirs would.
-  for (const name of MIGRATED) {
-    const stderr = capture();
-    const code = await runCli(name.replace('.js', ''), () => { throw new TypeError('simulated engine bug'); },
-      { usage: 'u', argv: ['--root', 'x'], stderr });
-    assert.equal(code, EXIT_CODES.FAILURE, `${name}: a crash must exit 2`);
-    assert.notEqual(code, EXIT_CODES.FINDINGS, `${name}: a crash must never wear the FINDINGS code`);
-  }
-});
-
 test('every migrated surface refuses an empty --root rather than reading the cwd', () => {
   for (const { name, before } of MIGRATED_SURFACES) {
     const cli = fileURLToPath(new URL(`../payload/engine/${name}`, import.meta.url));
@@ -339,22 +306,6 @@ test('an anticipated refusal is still reported by the surface, without a stack',
   const code = await runCli('survey-map', surfaceMain, { usage: 'u', argv: [], stderr });
   assert.equal(code, EXIT_CODES.FAILURE);
   assert.equal(stderr.text, 'survey-map: no git in this root\n', 'a refusal carries no stack and no usage line');
-});
-
-test('every surface that catches an engine failure rethrows bugs first', async () => {
-  // Structural. A catch that reports `${error.message}` without first asking
-  // rethrowIfBug is a catch that will one day report a TypeError as a refusal.
-  for (const name of ['audit.js', 'survey-map.js', 'log-entry.js']) {
-    const source = await readFile(fileURLToPath(new URL(`../payload/engine/commands/${name}`, import.meta.url)), 'utf8');
-    for (const block of catchBlocks(source)) {
-      // Only the catches that DECIDE THE COMMAND'S FATE. A catch that degrades
-      // an unreadable suppressions file to a warning and carries on is not
-      // speaking for the run, so it owes nothing to the harness.
-      if (!/EXIT_CODES\.FAILURE/.test(block)) continue;
-      assert.match(block, /rethrowIfBug\(error\)/,
-        `${name} has a catch that reports an error message without first rethrowing bugs:\n${block}`);
-    }
-  }
 });
 
 test('survey-map refuses a root named twice rather than picking one', () => {

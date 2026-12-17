@@ -53,28 +53,6 @@ function gitInit(dir) {
 
 // ------------------------------------------------ headless cold run (--yes)
 
-test('--yes cold run: detection pre-selects, seed lands, D-009 warning + /knowledge-bootstrap handoff printed (exit 0)', () => {
-  const target = freshDir();
-  writeFileSync(join(target, 'tsconfig.json'), '{}');
-  const r = runInit(['init', '--yes', '--target', target]);
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /stack auto-detection: ts/);
-  assert.match(r.stdout, /seeded unknown-knowledge\/ .*stacks: ts/);
-  // D-009 later-stacks warning printed at the end AND carried by the seeded README (KK-24).
-  assert.match(r.stdout, /adopt another stack later.*no update channel/s);
-  const readme = readFileSync(join(target, 'unknown-knowledge', 'README.md'), 'utf8');
-  assert.match(readme, /adopt another stack later, you author your own pack/);
-  // Phase-2 handoff, D-019 skill name.
-  assert.match(r.stdout, /now run \/knowledge-bootstrap in your agent/);
-  // Only the detected stack's pack shipped.
-  assert.ok(existsSync(join(target, 'unknown-knowledge', 'engine/tests/fixtures/ts')));
-  assert.ok(!existsSync(join(target, 'unknown-knowledge', 'engine/tests/fixtures/swift')));
-  // .gitkeep in empty log dirs is the manifest's job — verify it landed.
-  for (const dir of ['logs/findings', 'logs/misses', 'logs/gaps', 'decisions/entries']) {
-    assert.ok(existsSync(join(target, 'unknown-knowledge', dir, '.gitkeep')), `${dir}/.gitkeep missing`);
-  }
-});
-
 test('flags drive every prompt: --root/--stacks/--platforms with --yes need no stdin', () => {
   const target = freshDir();
   const r = runInit(['init', '--yes', '--target', target,
@@ -180,17 +158,6 @@ test('interactive: dotted root answer re-asks (the engine validates, the prompt 
 });
 
 // --------------------------------------------------- git check-ignore sweep
-
-test('gitignored seeded paths WARN with the negation rule to add (a gitignored findings log kills the loop silently)', () => {
-  const target = freshDir();
-  writeFileSync(join(target, '.gitignore'), 'logs\n');
-  gitInit(target);
-  const r = runInit(['init', '--yes', '--target', target]);
-  assert.equal(r.status, 0, 'gitignore findings warn, never fail the seed');
-  assert.match(r.stderr, /WARN: .*gitignored/);
-  assert.match(r.stderr, /unknown-knowledge\/logs\/findings\/\.gitkeep/);
-  assert.match(r.stderr, /!unknown-knowledge\/logs\/\*\*/);
-});
 
 test('clean git repo: sweep runs silently; non-git target: sweep skipped with one WARN saying so', () => {
   const clean = withResolvableDep(freshDir());

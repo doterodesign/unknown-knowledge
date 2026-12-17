@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PR version check: the version advanced, the lockfile agrees and the changelog has notes.
 // Repository maintenance only; never shipped as an engine surface.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

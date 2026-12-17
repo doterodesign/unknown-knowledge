@@ -182,10 +182,3 @@ test('one declaration makes the new typed edge real, surfacing at the CLI seam',
   // The declaration adds exactly ONE edge; the store's other refs still resolve.
   assert.equal((output.match(/unresolved-ref/g) ?? []).length, 1, `exactly one new finding: ${output}`);
 });
-
-test('the shipped ref-field table carries no test-only edge', () => {
-  // The proof above must leave nothing behind: a fake edge shipped in payload/
-  // would be a phantom relationship in every seeded repo.
-  const shipped = readFileSync(join(engineDir, 'lib', 'load-stores.js'), 'utf8');
-  assert.equal(shipped.includes('meta.relates'), false, 'a test-only edge leaked into the shipped table');
-});

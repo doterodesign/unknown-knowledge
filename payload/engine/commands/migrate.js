@@ -15,18 +15,17 @@
  * record; nothing is written. Exit 2: usage or environment failure.
  */
 import { randomUUID } from 'node:crypto';
-import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { dump } from 'js-yaml';
 import { parseArgs as parseFlags, UsageError } from '../lib/cli.js';
-import { locateKitRoot } from '../lib/kit-root.js';
+import { locateKitRoot, STORE_DIRS } from '../lib/kit-root.js';
 import { isIdentityUuid } from '../lib/record-identity.js';
 import { convertStoreDocuments, sourceKind } from '../lib/identity-migration.js';
 import { EXIT_CODES } from '../lib/exit-codes.js';
 
 export const USAGE = 'usage: migrate.js [--root <repo>] [--dry-run] [--json] [--namespace <uuid>] [--review <text>]';
 
-const STORE_DIRS = ['ontology', 'knowledge', 'decisions', 'logs'];
 const DEFAULT_REVIEW = 'migrate.js 2.x to 3.0 conversion, reviewed as the conversion commit';
 
 /** Store-directory files the converter leaves alone, and what to do about each. */
@@ -65,6 +64,36 @@ function collect(kitRoot) {
 
 const where = (row) => `${row.file}${row.path?.length ? ` ${row.path.join('.')}` : ''}`;
 
+/**
+ * Write each file in place, so it keeps its mode, owner and access rules. If a
+ * write fails, put back every file already written (`before` bytes, or remove
+ * the file when `before` is null) and rethrow, so the stores are as they were.
+ */
+export function replaceFiles(kitRoot, files, write = writeFileSync) {
+  const written = [];
+  try {
+    for (const file of files) {
+      written.push(file);
+      write(join(kitRoot, file.file), file.bytes);
+    }
+  } catch (error) {
+    const stuck = [];
+    for (const file of written) {
+      try {
+        if (file.before === null) rmSync(join(kitRoot, file.file), { force: true });
+        else writeFileSync(join(kitRoot, file.file), file.before);
+      } catch {
+        stuck.push(file.file);
+      }
+    }
+    if (stuck.length) {
+      throw new Error(`conversion failed and ${stuck.length} file(s) could not be put back (${stuck.join(', ')}); `
+        + 'discard the working-tree changes before running it again', { cause: error });
+    }
+    throw error;
+  }
+}
+
 export function main(argv) {
   const { options } = parseFlags(argv, { value: ['root', 'namespace', 'review'], boolean: ['dry-run', 'json'] });
   if (options.namespace !== undefined && !isIdentityUuid(options.namespace)) throw new UsageError('--namespace must be a lowercase v4 UUID');
@@ -82,9 +111,12 @@ export function main(argv) {
     proposalKey: (kind) => `proposal:${kind}:${randomUUID()}`,
   });
   if (result.ok && !dryRun) {
-    for (const file of result.files) writeFileSync(join(kitRoot, file.file), file.bytes);
-    // Written last: its presence marks a finished conversion.
-    writeFileSync(join(kitRoot, '_identity.yaml'), dump(result.identity, { lineWidth: -1 }));
+    const original = new Map(documents.map((document) => [document.file, document.bytes]));
+    replaceFiles(kitRoot, [
+      ...result.files.map((file) => ({ file: file.file, bytes: file.bytes, before: original.get(file.file) })),
+      // Written last: its presence marks a finished conversion.
+      { file: '_identity.yaml', bytes: dump(result.identity, { lineWidth: -1 }), before: null },
+    ]);
   }
   const report = {
     ok: result.ok, dryRun, kitRoot,

@@ -32,6 +32,14 @@ navigation rules in [payload/protocol/AGENTS.md](payload/protocol/AGENTS.md).
   allowlists in `acceptance/run.js` and run repository acceptance. Preserve
   literal worker names and paths; do not make the guard permissive to pass it.
 
+## Keep folder indexes current
+
+Every folder's `README.md` carries a generated index of its contents. After
+adding, renaming, moving or deleting a file or folder, follow the
+[folder-readme skill](.claude/skills/folder-readme/SKILL.md): describe the file
+in its own heading or leading comment, run `node scripts/folder-index.js`, and
+commit the updated READMEs with the change. Never edit an index block by hand.
+
 For parallel work, each owner maintains its scoped decisions and documentation.
 The integration owner reconciles shared root files, version numbers and the
 changelog before each PR, preserving other owners' changes. Updating a version

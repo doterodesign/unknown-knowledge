@@ -1,3 +1,4 @@
+// The PR version check: version advance, lockfile agreement and changelog notes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync } from 'node:fs';

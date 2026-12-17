@@ -188,18 +188,6 @@ export function mintedValues(model, key) {
 }
 
 /**
- * Suppressed values of one registry, sorted — the disowned vocabulary.
- *
- * @param {object} model the loaded store model
- * @param {string} key the registry key
- * @returns {string[]}
- */
-export function suppressedValues(model, key) {
-  const registry = model.registries?.get(key);
-  return registry ? [...registry.suppressed].sort() : [];
-}
-
-/**
  * The phrases a registry value answers to.
  *
  * A minted value is an identifier, and identifiers are written for machines:

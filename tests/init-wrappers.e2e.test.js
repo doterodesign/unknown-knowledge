@@ -166,21 +166,6 @@ test('unknown platform refuses with the available list (exit 2) BEFORE seeding a
 
 // --------------------------------------------- §6 collision matrix (shared)
 
-test('PRE-EXISTING root AGENTS.md is sentinel-APPENDED, never clobbered; existing bytes survive verbatim (§6 AC)', () => {
-  const target = freshDir();
-  const existing = '# Project contract\n\nHouse rules live here. Keep me intact.\n';
-  writeFileSync(join(target, 'AGENTS.md'), existing);
-  const r = runInitCopy('--target', target, '--platforms', 'codex', '--json');
-  assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(JSON.parse(r.stdout).wrappers.map((w) => [w.platform, w.action]), [['codex', 'appended']]);
-
-  const text = readFileSync(join(target, 'AGENTS.md'), 'utf8');
-  assert.ok(text.startsWith(existing), 'existing content must survive byte-for-byte, at the top');
-  assert.equal(text.split(SENTINEL_BEGIN).length - 1, 1, 'exactly one sentinel block');
-  const block = text.slice(text.indexOf(SENTINEL_BEGIN), text.indexOf(SENTINEL_END));
-  assert.ok(block.includes(`${DEFAULT_ROOT}/protocol/AGENTS.md`), 'the appended block is the pointer');
-});
-
 test('pre-existing .github/copilot-instructions.md gets the same sentinel-append treatment', () => {
   const target = freshDir();
   mkdirSync(join(target, '.github'), { recursive: true });

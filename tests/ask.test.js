@@ -1,3 +1,4 @@
+// ask: tokenizing, ranking, retrieval tiers, metadata counts and CLI/API parity.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

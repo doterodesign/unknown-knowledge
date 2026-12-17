@@ -506,11 +506,7 @@ Decisions verdict. MCP resource discovery supplies this runtime loop and the
 interface guide; treat them as documentation, not repository evidence. The host agent
 interprets intent; engine output never supplies source review or human approval.
 Read native report status and coverage even when the outer invocation says
-`completed`. Read each operation's output version. Query output version 2 retains
-complete assignment outcomes in its query-local `assignmentEvidence` table;
-preserve each row's original ordered assignments when reading that evidence.
-Tree preview is declared metadata, not approval or a saved-file drift check.
-Use explicit evidence and capacities; do not turn unavailable
+`completed`. Use explicit evidence and capacities; do not turn unavailable
 evidence into an empty result. Existing gate and conduct rules still apply.
 
 - **All store mutations beyond logging are human-gated.** Agents draft;

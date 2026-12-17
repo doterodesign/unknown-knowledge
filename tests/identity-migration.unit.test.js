@@ -1,6 +1,7 @@
+// Identity migration: source inventory and scalar spans.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inventorySourceDocuments, planIdentityCorrespondence } from '../payload/engine/lib/identity-migration.js';
+import { convertStoreDocuments, inventorySourceDocuments, planIdentityCorrespondence } from '../payload/engine/lib/identity-migration.js';
 
 const document = (file, kind, text) => ({ file, kind, bytes: Buffer.from(text) });
 const namespace = '11111111-1111-4111-8111-111111111111';
@@ -254,4 +255,12 @@ test('rejected canonical authorizers and rejected draft dependencies refuse even
     assert.equal(navigation.ok, true);
     assert.equal(navigation.references[0].inspectionOnly, true);
   }
+});
+
+test('the converter refuses a duplicate ID even when nothing cites it', () => {
+  const source = document('decisions/entries/twice.yaml', 'decision-entry', 'schema-version: 1\nentries:\n  - id: D-000001\n  - id: D-000001\n');
+  const result = convertStoreDocuments([source], { namespace, publication, proposalKey: (kind) => `proposal:${kind}:x` });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'invalid-source-inventory');
+  assert.ok(result.diagnostics.some((row) => row.code === 'duplicate-source-id'));
 });
